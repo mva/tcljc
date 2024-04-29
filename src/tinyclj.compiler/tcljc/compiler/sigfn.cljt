@@ -227,9 +227,9 @@
       ptags
       (wrong/other ":param-tags value must be a vector of symbols"))))
 
-(defn param-tags-of ^Class* [form ^Ctx ctx] ;nil if there is no :param-tags
+(defn param-tags-of ^Class/1 [form ^Ctx ctx] ;nil if there is no :param-tags
   (when-some [ptags (get-param-tags form)]
-    (let [a (new Class* (count ptags))]
+    (let [a (new Class/1 (count ptags))]
       (dotimes [i (alength a)]
         (let [ptag (nth ptags i)]
           (aset a i (if (= ptag '_)
@@ -275,7 +275,7 @@
              ^Class owner ^Member m]
     (let [at (at-of-member owner m level)
           at-sigs [at]
-          body-fut (-> (doto (new ArityCode* 1)
+          body-fut (-> (doto (new ArityCode/1 1)
                          (aset 0 (ac-of-member owner m at)))
                        (CompletableFuture/completedFuture))
           fnc (x/mk-fn-code (count at-sigs) false)]

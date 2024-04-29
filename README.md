@@ -25,12 +25,12 @@ own.  The list of the good, the bad, and the ugly begins like this:
 * Type hints act as type assertions.  They enforce the given type
   (instead of suggesting it), and they take effect at the point of
   declaration (instead of the point of use).  All primitive types are
-  supported and they are supported everywhere.  A very fresh change is
-  the array type notation recently [green
-  lit](https://clojure.org/news/2023/10/06/deref#:~:text=Our%20plan%20going%20forward%20is%20to%20support%20a%20new%20array%20class%20syntax%20which%20is%20a%20symbol%20of%20the%20class%20with%20a%20*%20suffix.)
-  by Rich Hickey.  I decided to drop the old notations.  That is,
-  `^int*` replaces both `^ints` and ```^"[I"```, and things like
-  ```(new ints** 3 5)``` and ```(instance? Object* x)``` work.
+  supported and they are supported everywhere.  The array type
+  notation introduced with [Clojure
+  1.12.0-alpha10](https://clojure.org/news/2024/04/28/clojure-1-12-alpha10)
+  works, but I decided to drop the old notations.  That is, `^int/1`
+  replaces both `^ints` and ```^"[I"``` and things like ```(new int/2
+  3 5)``` and ```(instance? Object/1 x)``` work.
 
 * Arithmetic resembles that of Java and is *not* a wrapper for
   `clojure.lang.Numbers`.  For example, binary `+` is always compiled

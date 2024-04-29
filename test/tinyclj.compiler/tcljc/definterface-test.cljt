@@ -62,7 +62,7 @@
              (ARETURN)]]]
          (nmsp '[(ns pkg.ns0)
                  (definterface* IInterface
-                   (foo [& ^Object* a]))]))))
+                   (foo [& ^Object/1 a]))]))))
 
 (deftest function-itf-test
   (is (= '[[(CLASS Vx [PUBLIC INTERFACE ABSTRACT] "pkg/ns0/FnBinaryInt")

@@ -36,12 +36,12 @@
             (instance? InvokePoly x) (poly ^InvokePoly x)
             :else (throw (IllegalArgumentException. (str (class x))))))]
   
-  (defn inv-constr [^Class owner & ^Class* atypes]
+  (defn inv-constr [^Class owner & ^Class/1 atypes]
     (inv1 (invoke/constructor x/flags-no-ln owner (fake-argv atypes))))
-  (defn dot-static [^Class owner ^String nm & ^Class* atypes]
+  (defn dot-static [^Class owner ^String nm & ^Class/1 atypes]
     (inv1 (invoke/dot-member x/flags-no-ln owner nm
                              (fake-argv atypes) resolve/opts-static)))
-  (defn dot-virtual [^Class owner ^String nm & ^Class* atypes]
+  (defn dot-virtual [^Class owner ^String nm & ^Class/1 atypes]
     (inv1 (invoke/dot-member x/flags-no-ln owner nm
                              (fake-argv (cons owner atypes)) resolve/opts-virtual))))
 

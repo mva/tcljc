@@ -163,8 +163,8 @@
           ;; keep this in sync with emitter/import-from-capstone
           (let [req-strs (grammar/required-ns-strs deps)
                 n (alength req-strs)
-                a (new Object* n)
-                apublics (new IPersistentMap* n)
+                a (new Object/1 n)
+                apublics (new IPersistentMap/1 n)
                 provide-nmsp (core-provided-nmsp nmsp (some? deps))]
             ;; schedule namespaces in parallel
             (dotimes [i n]

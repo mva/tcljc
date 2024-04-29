@@ -19,14 +19,14 @@
    (clojure.lang IPersistentVector)
    (java.lang.reflect Executable Method Constructor Modifier)))
 
-(deftype ArgSig [^Class* atypes, ^boolean* anils]
+(deftype ArgSig [^Class/1 atypes, ^boolean/1 anils]
   java.lang.Record)
 
 (defn- arg-sig ^ArgSig [^IPersistentVector argv ^int start]
   ;; note: `atypes` of virtual methods and fields omits argv[0]
   (let [n (- (count argv) start)
-        atypes (new Class* n)
-        anils (new boolean* n)]
+        atypes (new Class/1 n)
+        anils (new boolean/1 n)]
     (dotimes [i n]
       (let [x ^Expr (nth argv (+ i start))]
         (aset atypes i (x/type x))
@@ -47,27 +47,27 @@
 
 
 (deftype Alignment [^Executable exec
-                    ^TypeConversion* fixargs
-                    ^TypeConversion* varargs
+                    ^TypeConversion/1 fixargs
+                    ^TypeConversion/1 varargs
                     ^Class va-array-type]) ;array type, or nil if polymorphic
 
-(letfn [(fixarg-conversions ^TypeConversion* [^ArgSig as ^int n-fixargs
-                                              ^Class* ptypes]
-          (let [atc (new TypeConversion* n-fixargs)]
+(letfn [(fixarg-conversions ^TypeConversion/1 [^ArgSig as ^int n-fixargs
+                                              ^Class/1 ptypes]
+          (let [atc (new TypeConversion/1 n-fixargs)]
             (loop [i 0]
               (if (< i n-fixargs)
                 (when-some [tc (arg-conversion as i (aget ptypes i))]
                   (aset atc i tc)
                   (recur (inc i)))
                 atc))))
-        (polyarg-conversions ^TypeConversion* [^ArgSig as ^int n-fixargs]
+        (polyarg-conversions ^TypeConversion/1 [^ArgSig as ^int n-fixargs]
           (let [n-varargs (vararg-count as n-fixargs)]
-            (doto (new TypeConversion* n-varargs)
+            (doto (new TypeConversion/1 n-varargs)
               (java.util.Arrays/fill tp/tc-identity))))
-        (vararg-conversions ^TypeConversion* [^ArgSig as ^int n-fixargs
+        (vararg-conversions ^TypeConversion/1 [^ArgSig as ^int n-fixargs
                                               ^Class va-arg-type]
           (let [n-varargs (vararg-count as n-fixargs)]
-            (let [atc (new TypeConversion* n-varargs)]
+            (let [atc (new TypeConversion/1 n-varargs)]
               (loop [i 0]
                 (if (< i n-varargs)
                   (when-some [tc (arg-conversion as (+ n-fixargs i) va-arg-type)]
@@ -75,7 +75,7 @@
                     (recur (inc i)))
                   atc)))))
         
-        (conj-args [acc argv ^TypeConversion* fixargs]
+        (conj-args [acc argv ^TypeConversion/1 fixargs]
           (let [offset (count acc)      ;receiver or fixargs present?
                 n (alength fixargs)]
             (loop [acc acc, i 0]
@@ -83,7 +83,7 @@
                 (let [arg' (.adapt (aget fixargs i) (nth argv (+ i offset)))]
                   (recur (conj acc arg') (inc i)))
                 acc))))
-        (varargs-array ^Expr [argv ^Class va-array-type ^TypeConversion* varargs]
+        (varargs-array ^Expr [argv ^Class va-array-type ^TypeConversion/1 varargs]
           (let [n (alength varargs)
                 offset (- (count argv) n)]
             (loop [acc (transient []), i 0]
@@ -155,7 +155,7 @@
           (and (parameter-count-match? as e) (some? (alignment as e))))
         (parameter-sig ^ArgSig [^Executable e]
           (let [ptypes (.getParameterTypes e)]
-            (ArgSig. ptypes (new boolean* (alength ptypes)))))]
+            (ArgSig. ptypes (new boolean/1 (alength ptypes)))))]
   
   (defn- filter-dominators [es]
     (letfn [(dominates-all? ^boolean [^Executable e]

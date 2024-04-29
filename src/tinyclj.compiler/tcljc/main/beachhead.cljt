@@ -11,7 +11,7 @@
            (java.lang.constant ClassDesc MethodTypeDesc ConstantDescs)
            (java.lang.invoke MethodHandles$Lookup MethodType)))
 
-(defn- beachhead ^byte* [^String pkg-name]
+(defn- beachhead ^byte/1 [^String pkg-name]
   (.build
    (ClassFile/of) (ClassDesc/of pkg-name "__beachhead")
    (cf/with-cbh [cb]
@@ -29,6 +29,6 @@
                                               ^ClassLoader dyn-ld
                                               ^String pkg-name]
   (let [bs (beachhead pkg-name)
-        mt (MethodType/methodType MethodHandles$Lookup byte*)
+        mt (MethodType/methodType MethodHandles$Lookup byte/1)
         mh (.findVirtual rt-lookup (class dyn-ld) "lookupInPackage" mt)]
     ^MethodHandles$Lookup (.invokeExact (.bindTo mh dyn-ld) bs)))

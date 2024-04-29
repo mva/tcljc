@@ -132,7 +132,7 @@
          ;; Clojure calling convention.  That is, a varargs array
          ;; wrapping the arguments is always created even if an array
          ;; value matching the vararg array's type is provided.
-         (asm-expr [^Object* arr]
+         (asm-expr [^Object/1 arr]
                    (let* [f ^{:param-tags [String Object*]} String/format]
                      (f "%10s" arr))))))
 
@@ -162,7 +162,7 @@
                           "([Ljava/lang/Object;)Ljava/lang/String;")
            (ARETURN)]
          ;; like static test above: check Clojure calling convection
-         (asm-expr [^Object* arr]
+         (asm-expr [^Object/1 arr]
                    (let* [f ^{:param-tags [Object*]} String/formatted]
                      (f "%10s" arr))))))
 

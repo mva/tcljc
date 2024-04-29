@@ -120,7 +120,7 @@
 (defn path-of
   (^Path [^String x]
    (Path/of x))
-  (^Path [^String x & ^String* more]
+  (^Path [^String x & ^String/1 more]
    (Path/of x more)))
 
 (defn path-url ^URL [^Path p]
@@ -180,7 +180,7 @@
    (delete-package-classes (package-directory dest-dir ns-str))))
 
 #_
-(defn spit-class ^void [^Path dest-prefix ^String owner-name ^byte* b]
+(defn spit-class ^void [^Path dest-prefix ^String owner-name ^byte/1 b]
   (when (some? dest-prefix)
     (let [f (.resolve dest-prefix (path-of (str owner-name class-suffix)))]
       #_(println :spit-class (.toString f))
@@ -202,7 +202,7 @@
 (defn app-class-loader ^URLClassLoader [parent class-paths]
   (URLClassLoader. "tclj-app"
                    (->> (map #(-> ^Path % (.toUri) (.toURL)) class-paths)
-                        ^URL* (into-array URL))
+                        ^URL/1 (into-array URL))
                    (case parent
                      :platform (ClassLoader/getPlatformClassLoader)
                      :system (ClassLoader/getSystemClassLoader))))
@@ -215,7 +215,7 @@
 (defn class-loader-instance ^URLClassLoader [^ClassLoader parent ^String name
                                              source-paths]
   (let [dyn-cl-class (.loadClass parent "tinyclj.lang.DynamicClassLoader")
-        c (.getConstructor dyn-cl-class String URL* ClassLoader)
+        c (.getConstructor dyn-cl-class String URL/1 ClassLoader)
         urls (->> source-paths (map path-url) (distinct) (into-array URL))]
     (.newInstance c name urls parent)))
 

@@ -61,12 +61,12 @@
 (defn cd-list-of ^List [cdxs]
   (tinyclj.core/map cd-of cdxs))
 
-(def no-param-types (new ClassDesc* 0))
+(def no-param-types (new ClassDesc/1 0))
 
 ;;; FIXME... bootstrap chokes on MethodTypeDesc/of overloads, so
 ;;; provide a wrapper that bypasses the confusing stuff for now; can
 ;;; this be removed once tcljc is its own one and only bootstrap?
-(defn mtd-of* ^MethodTypeDesc [^ClassDesc return-type & ^ClassDesc* parameter-types]
+(defn mtd-of* ^MethodTypeDesc [^ClassDesc return-type & ^ClassDesc/1 parameter-types]
   (MethodTypeDesc/of return-type parameter-types))
 (defn mtd-of ^MethodTypeDesc [return-type parameter-types]
   (MethodTypeDesc/of (cd-of return-type) (cd-list-of parameter-types)))
@@ -105,7 +105,7 @@
   (MethodHandleDesc/ofConstructor ConstantDescs/CD_Object no-param-types))
 (defn fixed-args-constructor ^DirectMethodHandleDesc [clx cdxs]
   (let [pdescs (-> (cd-list-of cdxs)
-                   ^ClassDesc* (.toArray no-param-types))]
+                   ^ClassDesc/1 (.toArray no-param-types))]
     (MethodHandleDesc/ofConstructor (cd-of clx) pdescs)))
 
 ;;; ------------------------------------------------------------------------
@@ -185,7 +185,7 @@
 
 (defmacro aclass-desc [ptypev]
   (assert (vector? ptypev))
-  `(doto (new java.lang.constant.ClassDesc* ~(count ptypev))
+  `(doto (new java.lang.constant.ClassDesc/1 ~(count ptypev))
      ~@(map-indexed #(tinyclj.core/list 'aset %1 %2) ptypev)))
 
 (defmacro mtd [rtype ptypev]

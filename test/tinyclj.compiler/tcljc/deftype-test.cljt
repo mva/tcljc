@@ -91,9 +91,9 @@
                  (deftype*
                    pkg.ns0/T
                    pkg.ns0.T
-                   [^java.lang.Object* x
-                    ^Object* y
-                    ^int* z]
+                   [^java.lang.Object/1 x
+                    ^Object/1 y
+                    ^int/1 z]
                    :implements
                    [clojure.lang.IType])
                  (def ^pkg.ns0.T* a)]))))

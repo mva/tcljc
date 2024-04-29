@@ -30,29 +30,29 @@
   (is (= '[(ICONST_2)
            (ANEWARRAY "Object[]")
            (ARETURN)]
-         (asm-expr (new java.lang.Object* 2))))
+         (asm-expr (new java.lang.Object/1 2))))
   (is (= '[(ICONST_2)
            (ANEWARRAY "Object[][]")
            (ARETURN)]
-         (asm-expr (new java.lang.Object** 2))))
+         (asm-expr (new java.lang.Object/2 2))))
 
   (is (= '[(ICONST_2)
            (ANEWARRAY "Object[]")
            (ARETURN)]
-         (asm-expr (new Object* 2))))
+         (asm-expr (new Object/1 2))))
   (is (= '[(ICONST_2)
            (ANEWARRAY "Object[][]")
            (ARETURN)]
-         (asm-expr (new Object** 2))))
+         (asm-expr (new Object/2 2))))
 
   (is (= '[(ICONST_2)
            (NEWARRAY "int[]")
            (ARETURN)]
-         (asm-expr (new int* 2))))
+         (asm-expr (new int/1 2))))
   (is (= '[(ICONST_2)
            (ANEWARRAY "int[][]")
            (ARETURN)]
-         (asm-expr (new int** 2))))
+         (asm-expr (new int/2 2))))
 
   ;; array creation using (<type>. ...) syntax -- not sure if this is
   ;; a good idea, but it should work for symmetry reasons
@@ -88,19 +88,19 @@
   (is (= '[(ICONST_2)
            (ANEWARRAY "Object[]")
            (ARETURN)]
-         (asm-expr (new Object* 2)))))
+         (asm-expr (new Object/1 2)))))
 
 (deftest alength-test
   (is (= '[["LOCAL 0: Object[] a"]
            (ALOAD_0)
            (ARRAYLENGTH)
            (IRETURN)]
-         (asm-expr [^Object* a] (alength a))))
+         (asm-expr [^Object/1 a] (alength a))))
   (is (= '[["LOCAL 0: boolean[] a"]
            (ALOAD_0)
            (ARRAYLENGTH)
            (IRETURN)]
-         (asm-expr [^boolean* a] (alength a)))))
+         (asm-expr [^boolean/1 a] (alength a)))))
 
 (deftest array-get-test
   (is (= '[["LOCAL 0: Object[] a"]
@@ -108,13 +108,13 @@
            (ICONST_0)
            (AALOAD)
            (ARETURN)]
-         (asm-expr [^Object* a] (aget a 0))))
+         (asm-expr [^Object/1 a] (aget a 0))))
   (is (= '[["LOCAL 0: double[] a"]
            (ALOAD_0)
            (ICONST_0)
            (DALOAD)
            (DRETURN)]
-         (asm-expr [^double* a] (aget a 0))))
+         (asm-expr [^double/1 a] (aget a 0))))
   
   (is (= '[(ICONST_2)
            (ICONST_3)
@@ -124,7 +124,7 @@
            (ICONST_1)
            (AALOAD)
            (ARETURN)]
-         (asm-expr (aget (new Object** 2 3) 0 1)))))
+         (asm-expr (aget (new Object/2 2 3) 0 1)))))
 
 (deftest array-set-test
   (is (= '[["LOCAL 0: Object[] a"]
@@ -134,7 +134,7 @@
            (DUP_X2)
            (AASTORE)
            (ARETURN)]
-         (asm-expr [^Object* a] (aset a 0 nil))))
+         (asm-expr [^Object/1 a] (aset a 0 nil))))
   (is (= '[["LOCAL 0: double[] a"]
            (ALOAD_0)
            (ICONST_0)
@@ -142,14 +142,14 @@
            (DUP2_X2)
            (DASTORE)
            (DRETURN)]
-         (asm-expr [^double* a] (aset a 0 1.0))))
+         (asm-expr [^double/1 a] (aset a 0 1.0))))
   (is (= '[["LOCAL 0: double[] a"]
            (ALOAD_0)
            (ICONST_0)
            (DCONST_1)
            (DASTORE)
            (RETURN)]
-         (asm-expr ^void [^double* a] (aset a 0 1.0))))
+         (asm-expr ^void [^double/1 a] (aset a 0 1.0))))
 
   (is (= '[(ICONST_2)
            (ICONST_3)
@@ -161,4 +161,4 @@
            (DUP_X2)
            (AASTORE)
            (ARETURN)]
-         (asm-expr (aset (new Object** 2 3) 0 1 nil)))))
+         (asm-expr (aset (new Object/2 2 3) 0 1 nil)))))

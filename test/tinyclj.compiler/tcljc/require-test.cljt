@@ -509,14 +509,14 @@
          (nmsp '[(ns pkg.exp)
                  (import* java.util.function.Consumer)
                  (deftype* pkg.exp/T pkg.exp.T
-                   [value ^Consumer* hooks]
+                   [value ^Consumer/1 hooks]
                    :implements [clojure.lang.IType])
                  (import* pkg.exp.T)
                  (def mk-t-varargs-constr
-                   (fn* mk-t-varargs-constr ^T [value & ^Consumer* hooks]
+                   (fn* mk-t-varargs-constr ^T [value & ^Consumer/1 hooks]
                         (T. value hooks)))
                  (def mk-t-varargs-new
-                   (fn* mk-t-varargs-new ^T [value & ^Consumer* hooks]
+                   (fn* mk-t-varargs-new ^T [value & ^Consumer/1 hooks]
                         (T/new value hooks)))
                  (def mk-t-fixargs pkg.exp.T/new)
                  
@@ -526,7 +526,7 @@
                  (def c (^Consumer fn* [x] nil))
                  (def t-1 (pkg.exp/mk-t-varargs-constr nil c))
                  (def t-2 (pkg.exp/mk-t-varargs-new nil c))
-                 (def t-3 (pkg.exp/mk-t-fixargs nil (new Consumer* 0)))]))))
+                 (def t-3 (pkg.exp/mk-t-fixargs nil (new Consumer/1 0)))]))))
 
 (deftest import-varargs-fn-wrapping-static-method
   (is (= '[[(CLASS Vx [PUBLIC] "pkg/exp/_10")
@@ -609,10 +609,10 @@
          (nmsp '[(ns pkg.exp)
                  (import* java.util.Arrays)
                  (def hash-varargs-static
-                   (fn* hash-varargs-static ^int [& ^Object* objs]
+                   (fn* hash-varargs-static ^int [& ^Object/1 objs]
                         (Arrays/hashCode objs)))
                  (def hash-varargs-member
-                   (fn* hash-varargs-member ^int [& ^Object* objs]
+                   (fn* hash-varargs-member ^int [& ^Object/1 objs]
                         (^{:param-tags [Object*]} Arrays/hashCode objs)))
                  (def hash-from-member ^{:param-tags [Object*]} Arrays/hashCode)
                  
@@ -620,4 +620,4 @@
                    (:require pkg.exp))
                  (def h-1 (pkg.exp/hash-varargs-static "foo"))
                  (def h-2 (pkg.exp/hash-varargs-member "bar"))
-                 (def h-3 (pkg.exp/hash-from-member (new Object* 0)))]))))
+                 (def h-3 (pkg.exp/hash-from-member (new Object/1 0)))]))))

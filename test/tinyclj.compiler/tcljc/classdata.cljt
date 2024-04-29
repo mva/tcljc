@@ -435,7 +435,7 @@
                         [(-> rci (.name) (.stringValue) (symbol))
                          (-> rci (.descriptor) (.stringValue))]))
                  (.components attr))))]
-  (defn extract [^byte* bs]
+  (defn extract [^byte/1 bs]
     (let [cm (-> (ClassFile/of) (.parse bs))]
       (-> [(class-header cm)]
           (into (map field-data) (.fields cm))

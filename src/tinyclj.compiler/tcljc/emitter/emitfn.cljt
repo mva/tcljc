@@ -65,12 +65,12 @@
     :else true))
 
 
-(deftype FnSpec [^FnForm fn-form ^EnvEntry* fn-env])
+(deftype FnSpec [^FnForm fn-form ^EnvEntry/1 fn-env])
 
 (defn fn-spec ^FnSpec [^FnForm fn-form]
   (FnSpec. fn-form nil))
 
-(defn- arity-code-array ^ArityCode* [^FnSpec fspec]
+(defn- arity-code-array ^ArityCode/1 [^FnSpec fspec]
   (-> fspec .fn-form .!fnc (.arity-code-array)))
 
 (defn materialized-env? ^boolean [^FnSpec fspec]
@@ -144,7 +144,7 @@
                           (into-array ConstantDesc))]
         (DynamicConstantDesc/ofNamed
          rt/bsm-static-fn rt/dcd-default-name rt/StaticFn
-         ^ConstantDesc* mh-array)))
+         ^ConstantDesc/1 mh-array)))
     (fn-value-instr [this xb bref-mapper]
       (.constantInstruction xb (.fn-value-const this)))
     (fn-patch-instr [_ xb bref-mapper bref]
@@ -175,7 +175,7 @@
 ;;; ------------------------------------------------------------------------
 
 (defn- return-switch-fixargs ^void [^CodeBuilder xb
-                                    ^ArityCode* aca]
+                                    ^ArityCode/1 aca]
   (loop [acc {}, i 0]
     (if (= i (alength aca))
       (cf/const-switch-return xb jb/jvm-null acc)
@@ -185,7 +185,7 @@
                (inc i))))))
 
 (defn- return-switch-varargs ^void [^CodeBuilder xb
-                                    ^ArityCode* aca]
+                                    ^ArityCode/1 aca]
   (let [aca (x/aca-by-n aca)
         vac (aget aca (dec (alength aca)))
         vat (.at vac)]
@@ -219,7 +219,7 @@
 
 ;;; ------------------------------------------------------------------------
 
-(defn- dmh-method ^void [^ClassBuilder cb ^ArityCode* aca]
+(defn- dmh-method ^void [^ClassBuilder cb ^ArityCode/1 aca]
   (let [aca (x/aca-by-n aca)
         xbh (cf/with-xbh [xb]
               (-> (.constantInstruction xb (object (alength aca)))
@@ -415,7 +415,7 @@
             m (-> ac .at .method)
             m-mtd (rt/mtd-of (.getReturnType m) (.getParameterTypes m))
             d-mtd (-> ac .at (x/at-mtd))
-            bs-args (doto (new ConstantDesc* 3)
+            bs-args (doto (new ConstantDesc/1 3)
                       (aset 0 m-mtd)
                       (aset 1 (.load-mh-impl ac))
                       (aset 2 d-mtd))

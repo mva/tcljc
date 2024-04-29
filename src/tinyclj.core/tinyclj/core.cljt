@@ -28,7 +28,7 @@
  ^{:arglists '([& items])
    :doc "Creates a new list containing the items."
    :added "1.0"}
- __list (fn* __list [& ^Object* items]
+ __list (fn* __list [& ^Object/1 items]
              (tinyclj.lang.Literal/list items)))
 (def
  ^{:arglists '([& items])
@@ -352,7 +352,7 @@
   can be any Collection.  Maps to java.util.Collection.toArray()."
   {:added "1.0"
    :static true}
-  ^Object* [coll] (. clojure.lang.RT (toArray coll)))
+  ^Object/1 [coll] (. clojure.lang.RT (toArray coll)))
 
 (defn cast
   "Throws a ClassCastException if x is not a c, else returns x."
@@ -394,7 +394,7 @@
   {:added "1.0"
    :static true}
   ([] {})
-  ([& ^Object* keyvals]
+  ([& ^Object/1 keyvals]
    (. clojure.lang.PersistentHashMap (create keyvals))))
 
 (defn hash-set
@@ -403,7 +403,7 @@
   {:added "1.0"
    :static true}
   ([] #{})
-  ([& ^Object* keys]
+  ([& ^Object/1 keys]
    (clojure.lang.PersistentHashSet/create keys)))
 
 (defn sorted-map
@@ -3933,8 +3933,8 @@
    :static true}
   ([^Class type ^int len]
    (. Array (newInstance type (int len))))
-  ([^Class type ^int dim & ^int* more-dims]
-   (let [dimarray (new int* (inc (alength more-dims)))]
+  ([^Class type ^int dim & ^int/1 more-dims]
+   (let [dimarray (new int/1 (inc (alength more-dims)))]
      (aset dimarray 0 dim)
      (dotimes [i (alength more-dims)]
        (aset dimarray (inc i) (aget more-dims i)))
@@ -3946,8 +3946,8 @@
   Collection."
   {:added "1.0"
    :static true}
-  ^Object** [^java.util.Collection coll]
-    (let [ret ^Object** (make-array Object* (. coll (size)))]
+  ^Object/2 [^java.util.Collection coll]
+    (let [ret ^Object/2 (make-array Object* (. coll (size)))]
       (loop [i 0 xs (seq coll)]
         (when xs
           (aset ret i (to-array (first xs)))
@@ -4736,7 +4736,7 @@
   [^Throwable ex ^int n]
   (if-some [tr (.getStackTrace ex)]
     (let [tr' (java.util.Arrays/copyOfRange tr (min n (alength tr)) (alength tr))]
-      (doto ex (.setStackTrace ^StackTraceElement* tr')))
+      (doto ex (.setStackTrace ^StackTraceElement/1 tr')))
     ex))
 
 (defn ex-info
@@ -5039,7 +5039,7 @@
    :static true}
   ([]
    (iterate (fn [x] (clojure.lang.Numbers/incP x)) (object (long 0)))) ;inc' + 0
-  ([& ^Object* args]
+  ([& ^Object/1 args]
    (case* (alength args)
           1 (let [end (aget args 0)]
               (cond
@@ -5304,71 +5304,71 @@
   {:inline (fn [& args] `(. clojure.lang.Numbers float_array ~@args))
    :inline-arities #{1 2}
    :added "1.0"}
-  (^float* [size-or-seq] (. clojure.lang.Numbers float_array size-or-seq))
-  (^float* [^int size init-val-or-seq] (. clojure.lang.Numbers float_array size init-val-or-seq)))
+  (^float/1 [size-or-seq] (. clojure.lang.Numbers float_array size-or-seq))
+  (^float/1 [^int size init-val-or-seq] (. clojure.lang.Numbers float_array size init-val-or-seq)))
 
 (defn boolean-array
   "Creates an array of booleans"
   {:inline (fn [& args] `(. clojure.lang.Numbers boolean_array ~@args))
    :inline-arities #{1 2}
    :added "1.1"}
-  (^boolean* [size-or-seq] (. clojure.lang.Numbers boolean_array size-or-seq))
-  (^boolean* [^int size init-val-or-seq] (. clojure.lang.Numbers boolean_array size init-val-or-seq)))
+  (^boolean/1 [size-or-seq] (. clojure.lang.Numbers boolean_array size-or-seq))
+  (^boolean/1 [^int size init-val-or-seq] (. clojure.lang.Numbers boolean_array size init-val-or-seq)))
 
 (defn byte-array
   "Creates an array of bytes"
   {:inline (fn [& args] `(. clojure.lang.Numbers byte_array ~@args))
    :inline-arities #{1 2}
    :added "1.1"}
-  (^byte* [size-or-seq] (. clojure.lang.Numbers byte_array size-or-seq))
-  (^byte* [^int size init-val-or-seq] (. clojure.lang.Numbers byte_array size init-val-or-seq)))
+  (^byte/1 [size-or-seq] (. clojure.lang.Numbers byte_array size-or-seq))
+  (^byte/1 [^int size init-val-or-seq] (. clojure.lang.Numbers byte_array size init-val-or-seq)))
 
 (defn char-array
   "Creates an array of chars"
   {:inline (fn [& args] `(. clojure.lang.Numbers char_array ~@args))
    :inline-arities #{1 2}
    :added "1.1"}
-  (^char* [size-or-seq] (. clojure.lang.Numbers char_array size-or-seq))
-  (^char* [^int size init-val-or-seq] (. clojure.lang.Numbers char_array size init-val-or-seq)))
+  (^char/1 [size-or-seq] (. clojure.lang.Numbers char_array size-or-seq))
+  (^char/1 [^int size init-val-or-seq] (. clojure.lang.Numbers char_array size init-val-or-seq)))
 
 (defn short-array
   "Creates an array of shorts"
   {:inline (fn [& args] `(. clojure.lang.Numbers short_array ~@args))
    :inline-arities #{1 2}
    :added "1.1"}
-  (^short* [size-or-seq] (. clojure.lang.Numbers short_array size-or-seq))
-  (^short* [^int size init-val-or-seq] (. clojure.lang.Numbers short_array size init-val-or-seq)))
+  (^short/1 [size-or-seq] (. clojure.lang.Numbers short_array size-or-seq))
+  (^short/1 [^int size init-val-or-seq] (. clojure.lang.Numbers short_array size init-val-or-seq)))
 
 (defn double-array
   "Creates an array of doubles"
   {:inline (fn [& args] `(. clojure.lang.Numbers double_array ~@args))
    :inline-arities #{1 2}
    :added "1.0"}
-  (^double* [size-or-seq] (. clojure.lang.Numbers double_array size-or-seq))
-  (^double* [^int size init-val-or-seq] (. clojure.lang.Numbers double_array size init-val-or-seq)))
+  (^double/1 [size-or-seq] (. clojure.lang.Numbers double_array size-or-seq))
+  (^double/1 [^int size init-val-or-seq] (. clojure.lang.Numbers double_array size init-val-or-seq)))
 
 (defn object-array
   "Creates an array of objects"
   {:inline (fn [arg] `(. clojure.lang.RT object_array ~arg))
    :inline-arities #{1}
    :added "1.2"}
-  (^Object* [size-or-seq] (. clojure.lang.RT object_array size-or-seq)))
+  (^Object/1 [size-or-seq] (. clojure.lang.RT object_array size-or-seq)))
 
 (defn int-array
   "Creates an array of ints"
   {:inline (fn [& args] `(. clojure.lang.Numbers int_array ~@args))
    :inline-arities #{1 2}
    :added "1.0"}
-  (^int* [size-or-seq] (. clojure.lang.Numbers int_array size-or-seq))
-  (^int* [^int size init-val-or-seq] (. clojure.lang.Numbers int_array size init-val-or-seq)))
+  (^int/1 [size-or-seq] (. clojure.lang.Numbers int_array size-or-seq))
+  (^int/1 [^int size init-val-or-seq] (. clojure.lang.Numbers int_array size init-val-or-seq)))
 
 (defn long-array
   "Creates an array of longs"
   {:inline (fn [& args] `(. clojure.lang.Numbers long_array ~@args))
    :inline-arities #{1 2}
    :added "1.0"}
-  (^long* [size-or-seq] (. clojure.lang.Numbers long_array size-or-seq))
-  (^long* [^int size init-val-or-seq] (. clojure.lang.Numbers long_array size init-val-or-seq)))
+  (^long/1 [size-or-seq] (. clojure.lang.Numbers long_array size-or-seq))
+  (^long/1 [^int size init-val-or-seq] (. clojure.lang.Numbers long_array size init-val-or-seq)))
 
 ;; (definline booleans
 ;;   "Casts to boolean[]"

@@ -51,7 +51,7 @@
   (and (.isVarArgs e) (.isAnnotationPresent e ann-polymorphic-signature)))
 
 ;;; Returns nil for PolymorphicSignature method.
-(defn method-exact ^Method [^int opts ^Class owner ^String nm ^Class* atypes]
+(defn method-exact ^Method [^int opts ^Class owner ^String nm ^Class/1 atypes]
   (letfn [(method-or-throw ^Method [^Class owner] ;throws NoSuchMethodException
             (let [m (.getMethod owner nm atypes)] ;works for class and array
               (when (and (static-virtual-match? opts m)
@@ -67,7 +67,7 @@
               nil)))))))
 
 ;;; Returns nil for PolymorphicSignature constructor.
-(defn constructor-exact ^Constructor [^Class owner ^Class* atypes]
+(defn constructor-exact ^Constructor [^Class owner ^Class/1 atypes]
   (try
     (let [c (.getConstructor owner atypes)]
       (when (not (signature-polymorphic? c))
@@ -87,8 +87,8 @@
 
 ;;; `ptags` of nil does not contrain arity or parameter types of
 ;;; constructors, methods, or virtual fields.
-(defn members [^Class owner ^String nm ^Class* ptags] ;nil if there is no match
-  (letfn [(parameters-match? ^boolean [^Class* ptags ^Class* ptypes]
+(defn members [^Class owner ^String nm ^Class/1 ptags] ;nil if there is no match
+  (letfn [(parameters-match? ^boolean [^Class/1 ptags ^Class/1 ptypes]
             (loop [i (dec (alength ptypes))]
               (cond
                 (neg? i) true
@@ -99,11 +99,11 @@
                 (recur (dec i))
                          
                 :else false)))
-          (matches-ptags? ^boolean [^Class* ptypes]
+          (matches-ptags? ^boolean [^Class/1 ptypes]
             (or (nil? ptags)
                 (and (= (alength ptypes) (alength ptags))
                      (parameters-match? ptags ptypes))))
-          (methods [^Method* ms]
+          (methods [^Method/1 ms]
             (loop [acc (), i (dec (alength ms))]
               (if (neg? i)
                 acc
@@ -114,7 +114,7 @@
                                 (not (.isBridge m)))
                            (conj m)))
                        (dec i)))))
-          (constructors [^Constructor* cs]
+          (constructors [^Constructor/1 cs]
             (loop [acc (), i (dec (alength cs))]
               (if (neg? i)
                 acc
@@ -161,7 +161,7 @@
 
         ;; Picks up any matching virtual method, public *or*
         ;; protected.  Used to override protected method in reify*.
-        (method-exact-pp ^Method [^Class owner ^String nm ^Class* ptypes]
+        (method-exact-pp ^Method [^Class owner ^String nm ^Class/1 ptypes]
           (->> (public-or-protected-methods owner)
                (filter (fn ^boolean [^Method m]
                          (and
@@ -195,7 +195,7 @@
   ;; If `return-type` is not cl-polymorphic-type, then it must match
   ;; the the return type of the method.
   (defn itf-method-exact ^Method [^Class owner ^String nm ^Class return-type
-                                  ^Class* atypes]
+                                  ^Class/1 atypes]
     (when-some [^Method m (or (method-exact opts-virtual owner nm atypes)
                               (method-exact-pp owner nm atypes))]
       (when (or (jb/polymorphic? return-type)

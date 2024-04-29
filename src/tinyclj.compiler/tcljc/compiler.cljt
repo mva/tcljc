@@ -434,7 +434,7 @@
      ^IPersistentMap locals
      ;; Maps String to BindingRef.
      
-     ^Object* !closes-over
+     ^Object/1 !closes-over
      ;; Small mutable hash table recording the bindings that this
      ;; function closes over.  Will usually hold at most a handful of
      ;; entries, and is empty for most functions.  Entries can be
@@ -600,7 +600,7 @@
          (let [env' (with-ctx env (ctx/locked (.ctx env)))
                at-fn (^Callable fn []
                       (let [n (count (.at-sigs fn-form))
-                            aca (new ArityCode* n)]
+                            aca (new ArityCode/1 n)]
                         (dotimes [i n]
                           (let [at ^Arity (nth (.at-sigs fn-form) i)
                                 this-bref (x/local-ref
@@ -622,7 +622,7 @@
                fn-form (if (some auto-rtype? (.at-sigs fn-form))
                          ;; Must force future early to pick up the
                          ;; replacement type from the arity body.
-                         (->> ^ArityCode*
+                         (->> ^ArityCode/1
                               (io/wait-for-result body-fut)
                               (mapv #(.at ^ArityCode %))
                               (x/with-at-sigs fn-form))
@@ -918,8 +918,8 @@
                dyn-ld (ctx/dyn-ld (.ctx env))
                ;; use a one shot class loader derived from `dyn-ld`
                ld (cfg/class-loader-instance dyn-ld "tclj-eph" nil)
-               m (.getDeclaredMethod (class ld) "ephemeralClass" byte*)]
-           (-> (.invoke m ld (doto (new Object* 1) (aset 0 bs)))
+               m (.getDeclaredMethod (class ld) "ephemeralClass" byte/1)]
+           (-> (.invoke m ld (doto (new Object/1 1) (aset 0 bs)))
                (cfg/validate-defined-class))))
        (dtp-class-def ^DeftypeDef [^Env env short-sym fq-sym binary-sym
                                    field-sig opts methods]
@@ -1002,7 +1002,7 @@
                env' (with-ctx env (ctx/locked ctx))
                m-fn (^Callable fn []
                      (let [n (count atv)
-                           aca (new ArityCode* n)]
+                           aca (new ArityCode/1 n)]
                        (dotimes [i n]
                          (let [at ^Arity (nth atv i)]
                            (aset aca i (-> (enter-fn-arity env' unique-mnm
@@ -1183,7 +1183,7 @@
                               (-> (mapv consume-for-descriptor op+argv)
                                   (x/fix-vararg-array)))))))
 
-       (compile-member-as-fn ^Expr [^Class owner ^Symbol sym ^Class* ptags]
+       (compile-member-as-fn ^Expr [^Class owner ^Symbol sym ^Class/1 ptags]
          (let [nm (name sym)]
            (when-some [ms (resolve/members owner nm ptags)]
              (when (some? (next ms))

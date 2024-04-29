@@ -228,7 +228,7 @@
                           "([Ljava/lang/Object;)Ljava/lang/Object;")
            (ARETURN)]
          ;; match static signature including result type
-         (asm-expr [^java.lang.invoke.MethodHandle mh ^Object* objs]
+         (asm-expr [^java.lang.invoke.MethodHandle mh ^Object/1 objs]
                    (.invoke mh objs))))
   (is (= '[["LOCAL 0: MethodHandle mh"]
            ["LOCAL 1: Object[] objs"]
@@ -238,7 +238,7 @@
                           "([Ljava/lang/Object;)I")
            (IRETURN)]
          ;; match static signature but not result type
-         (asm-expr ^int [^java.lang.invoke.MethodHandle mh ^Object* objs]
+         (asm-expr ^int [^java.lang.invoke.MethodHandle mh ^Object/1 objs]
                    ^int (.invoke mh objs))))
   
   (is (= '[["LOCAL 0: MethodHandle mh"]
@@ -313,12 +313,12 @@
            (ANEWARRAY "Object[]")
            (INVOKESTATIC Objects "hash" "([Ljava/lang/Object;)I")
            (IRETURN)]
-         (asm-expr (java.util.Objects/hash (new Object* 0)))))
+         (asm-expr (java.util.Objects/hash (new Object/1 0)))))
   (is (= '[(ICONST_0)
            (ANEWARRAY "String[]")
            (INVOKESTATIC Objects "hash" "([Ljava/lang/Object;)I")
            (IRETURN)]
-         (asm-expr (java.util.Objects/hash (new String* 0))))))
+         (asm-expr (java.util.Objects/hash (new String/1 0))))))
 
 (deftest dot-call-varargs-array-to-array
   (is (= '[(ICONST_1)
@@ -330,11 +330,11 @@
            (AASTORE)
            (INVOKESTATIC Objects "hash" "([Ljava/lang/Object;)I")
            (IRETURN)]
-         (asm-expr (java.util.Objects/hash (new int* 0)))))
+         (asm-expr (java.util.Objects/hash (new int/1 0)))))
   ;; At the moment, ints cannot be passed to an objects vararg
   ;; directly.  This will probably change with Valhalla.  (Also
   ;; applies to call to variadic function.)
-  (is (not (.isAssignableFrom Object* int*))))
+  (is (not (.isAssignableFrom Object/1 int/1))))
 
 (deftest dot-call-varargs-newOutputStream
   (is (= '[["LOCAL 0: Path path"]

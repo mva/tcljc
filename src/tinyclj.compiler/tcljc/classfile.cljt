@@ -36,7 +36,7 @@
 
 ;;; ------------------------------------------------------------------------
 
-(def ^:private bytecode2opcode (new Opcode* 256))
+(def ^:private bytecode2opcode (new Opcode/1 256))
 (doseq [^Opcode opc (Opcode/values)]
   (when-not (.isWide opc)
     (aset bytecode2opcode (.bytecode opc) opc)))
@@ -157,9 +157,9 @@
         (ConcurrentHashMap.)))
 
 (defn build
-  (^byte* [^ClassDesc this-class ^Consumer cbh] ;for ephemeral classes
+  (^byte/1 [^ClassDesc this-class ^Consumer cbh] ;for ephemeral classes
    (-> (ClassFile/of) (.build this-class cbh)))
-  (^byte* [^ClassDesc this-class ^Consumer cbh
+  (^byte/1 [^ClassDesc this-class ^Consumer cbh
            ^ClassHierarchyResolver dyn-chr]
    (-> (ClassFile/of
         java.lang.classfile.ClassFile$DeadCodeOption/KEEP_DEAD_CODE
