@@ -150,8 +150,8 @@
           (-> nmsp .ctx .ns-str))
         (core-provided-nmsp ^IPersistentMap [^Namespace nmsp ^boolean require?]
           (if (and require? (core-lib? nmsp))
-            (let [force-x (ctx/.send-to-emit (-> nmsp .primary-nmsp-io .compile-io)
-                                             io/req-flush-namespace-segment nil)
+            (let [force-x (.send-to-emit (-> nmsp .primary-nmsp-io .compile-io)
+                                         io/req-flush-namespace-segment nil)
                   globals (-> (-> nmsp .ctx .get-globals)
                               (assoc cfg/key-force-clinit force-x))]
               (assoc-provided (.provided-nmsp nmsp) cfg/core-lib globals))
