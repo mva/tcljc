@@ -18,18 +18,18 @@
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                     [[VIRTUAL Object "toString" "()Ljava/lang/String;"]]])
               (ARETURN)]]
-    (is (= exp (asm-expr Object/toString)))
-    (is (= exp (asm-expr ^{:param-tags []} Object/toString)))
-    (is (= exp (str-expr "^[] Object/toString"))))
+    (is (= exp (asm-expr Object/.toString)))
+    (is (= exp (asm-expr ^{:param-tags []} Object/.toString)))
+    (is (= exp (str-expr "^[] Object/.toString"))))
 
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                     [[VIRTUAL Object "equals" "(Ljava/lang/Object;)Z"]]])
               (ARETURN)]]
-    (is (= exp (asm-expr Object/equals)))
-    (is (= exp (asm-expr ^{:param-tags [_]} Object/equals)))
-    (is (= exp (asm-expr ^{:param-tags [Object]} Object/equals)))
-    (is (= exp (str-expr "^[_] Object/equals")))
-    (is (= exp (str-expr "^[Object] Object/equals")))))
+    (is (= exp (asm-expr Object/.equals)))
+    (is (= exp (asm-expr ^{:param-tags [_]} Object/.equals)))
+    (is (= exp (asm-expr ^{:param-tags [Object]} Object/.equals)))
+    (is (= exp (str-expr "^[_] Object/.equals")))
+    (is (= exp (str-expr "^[Object] Object/.equals")))))
 
 (deftest value-of-static-Math-method-test
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
@@ -138,9 +138,9 @@
                     [[VIRTUAL String "formatted"
                       "([Ljava/lang/Object;)Ljava/lang/String;"]]])
               (ARETURN)]]
-    (is (= exp (asm-expr String/formatted)))
-    (is (= exp (asm-expr ^{:param-tags [_]} String/formatted)))
-    (is (= exp (str-expr "^[_] String/formatted"))))
+    (is (= exp (asm-expr String/.formatted)))
+    (is (= exp (asm-expr ^{:param-tags [_]} String/.formatted)))
+    (is (= exp (str-expr "^[_] String/.formatted"))))
 
   (is (= '[(LDC "%10s")
            (ICONST_1) (ANEWARRAY "Object[]")
@@ -148,7 +148,7 @@
            (INVOKEVIRTUAL String "formatted"
                           "([Ljava/lang/Object;)Ljava/lang/String;")
            (ARETURN)]
-         (asm-expr (let* [f ^{:param-tags [Object/1]} String/formatted]
+         (asm-expr (let* [f ^{:param-tags [Object/1]} String/.formatted]
                      (f "%10s" "123")))))
 
   (is (= '[["LOCAL 0: Object[] arr"]
@@ -160,14 +160,14 @@
            (ARETURN)]
          ;; like static test above: check Clojure calling convection
          (asm-expr [^Object/1 arr]
-                   (let* [f ^{:param-tags [Object/1]} String/formatted]
+                   (let* [f ^{:param-tags [Object/1]} String/.formatted]
                      (f "%10s" arr))))))
 
 (deftest let-value-of-executable-then-invoke-test
   (is (= '[(LDC "123")
            (INVOKEVIRTUAL Object "toString" "()Ljava/lang/String;")
            (ARETURN)]
-         (asm-expr (let* [f Object/toString]
+         (asm-expr (let* [f Object/.toString]
                      (f "123")))))
   (is (= '[(LDC "123")
            (INVOKESTATIC Integer "valueOf"
@@ -187,7 +187,7 @@
   (is (= '[(LDC "123")
            (INVOKEVIRTUAL Object "toString" "()Ljava/lang/String;")
            (ARETURN)]
-         (asm-expr (Object/toString "123"))))
+         (asm-expr (Object/.toString "123"))))
   (is (= '[(LDC "123")
            (INVOKESTATIC Integer "valueOf"
                          "(Ljava/lang/String;)Ljava/lang/Integer;")
@@ -206,8 +206,8 @@
   (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
                         (asm-expr [^byte b]
                                   (Integer/toUnsignedInt b))))
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
-                        (asm-expr (System/out 123))))
+  (is (thrown-with-msg? ExceptionInfo #"no virtual member matching"
+                        (asm-expr (System/.out 123))))
   
   (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
                         (asm-expr System/no_such_field)))
@@ -278,19 +278,21 @@
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[VIRTUAL R "field" "()I"]]])
              (ARETURN)]
-            
-            [(METHOD [PUBLIC STATIC FINAL] "invoke-instance-field~1"
-                     "(Lpkg/ns0/T;)I")
-             ["LOCAL 0: T x"]
-             (ALOAD_0)
-             (GETFIELD T "field" "I")
-             (IRETURN)]
-            [(METHOD [PUBLIC STATIC FINAL] "invoke-accessor-method~1"
-                     "(Lpkg/ns0/R;)I")
-             ["LOCAL 0: R x"]
-             (ALOAD_0)
-             (INVOKEVIRTUAL R "field" "()I")
-             (IRETURN)]
+
+            ;; fn method elided and replaced with invoked method handle:
+            ;; 
+            ;; [(METHOD [PUBLIC STATIC FINAL] "invoke-instance-field~1"
+            ;;          "(Lpkg/ns0/T;)I")
+            ;;  ["LOCAL 0: T x"]
+            ;;  (ALOAD_0)
+            ;;  (GETFIELD T "field" "I")
+            ;;  (IRETURN)]
+            ;; [(METHOD [PUBLIC STATIC FINAL] "invoke-accessor-method~1"
+            ;;          "(Lpkg/ns0/R;)I")
+            ;;  ["LOCAL 0: R x"]
+            ;;  (ALOAD_0)
+            ;;  (INVOKEVIRTUAL R "field" "()I")
+            ;;  (IRETURN)]
 
             [(METHOD [PUBLIC STATIC FINAL] "cast-and-invoke-instance-field~1"
                      "(Ljava/lang/Object;)I")
@@ -328,15 +330,15 @@
                    :implements [java.lang.Record clojure.lang.IType])
                  (import* pkg.ns0.R)
 
-                 (def value-instance-field T/field)
-                 (def value-accessor-method R/field)
+                 (def value-instance-field T/.field)
+                 (def value-accessor-method R/.field)
 
                  (fn* invoke-instance-field ^int [^T x]
-                      (T/field x))
+                      (T/.field x))
                  (fn* invoke-accessor-method ^int [^R x]
-                      (R/field x))
+                      (R/.field x))
                  
                  (fn* cast-and-invoke-instance-field ^int [^Object x]
-                      (T/field x))
+                      (T/.field x))
                  (fn* cast-and-invoke-accessor-method ^int [^Object x]
-                      (R/field x))]))))
+                      (R/.field x))]))))

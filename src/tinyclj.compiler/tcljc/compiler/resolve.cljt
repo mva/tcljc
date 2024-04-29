@@ -24,7 +24,6 @@
 
 (def opts-virtual (bit-set 0 flag-virtual))
 (def opts-static (bit-set 0 flag-static))
-(def ^:private opts-static-or-virtual (bit-or opts-static opts-virtual))
 
 (let [mask-field (bit-set 0 flag-field)
       mask-method (bit-set 0 flag-method)
@@ -41,6 +40,8 @@
 (defn first-argument-index ^int [^int opts] ;skips receiver
   (if (bit-test opts flag-virtual) 1 0))
 
+(defn starts-with-dot? ^boolean [^String s]
+  (and (= (.charAt s 0) \.) (> (.length s) 1)))
 
 ;;; Problem: class MethodHandle.PolymorphicSignature is not public
 (def ^:private ann-polymorphic-signature
@@ -85,7 +86,7 @@
 
 ;;; ------------------------------------------------------------------------
 
-;;; `ptags` of nil does not contrain arity or parameter types of
+;;; `ptags` of nil does not constrain arity or parameter types of
 ;;; constructors, methods, or virtual fields.
 (defn members [^Class owner ^String nm ^Class/1 ptags] ;nil if there is no match
   (letfn [(parameters-match? ^boolean [^Class/1 ptags ^Class/1 ptypes]
@@ -103,13 +104,14 @@
             (or (nil? ptags)
                 (and (= (alength ptypes) (alength ptags))
                      (parameters-match? ptags ptypes))))
-          (methods [^Method/1 ms]
+          (methods [^int opts ^String nm ^Method/1 ms]
             (loop [acc (), i (dec (alength ms))]
               (if (neg? i)
                 acc
                 (recur (let [m (aget ms i)]
                          (cond-> acc
                            (and (= nm (.getName m))
+                                (static-virtual-match? opts m)
                                 (matches-ptags? (.getParameterTypes m))
                                 (not (.isBridge m)))
                            (conj m)))
@@ -123,19 +125,22 @@
                            (matches-ptags? (.getParameterTypes c))
                            (conj c)))
                        (dec i)))))]
-    
-    (or (if (= nm "new")
-          (if-some [c (when (some? ptags)
-                        (constructor-exact owner ptags))]
-            (cons c nil)
-            (seq (constructors (.getConstructors owner))))
-          (if-some [m (when (some? ptags)
-                        (method-exact opts-static-or-virtual owner nm ptags))]
-            (cons m nil)
-            (seq (methods (.getMethods owner)))))
-        (when (or (nil? ptags) (zero? (alength ptags)))
-          (when-some [f (field-exact opts-virtual owner nm)]
-            (cons f nil))))))
+
+    (let [virtual? (starts-with-dot? nm)
+          opts (if virtual? opts-virtual opts-static)
+          nm (cond-> nm virtual? (.substring 1))]
+      (or (if (= nm "new")
+            (if-some [c (when (some? ptags)
+                          (constructor-exact owner ptags))]
+              (cons c nil)
+              (seq (constructors (.getConstructors owner))))
+            (if-some [m (when (some? ptags)
+                          (method-exact opts owner nm ptags))]
+              (cons m nil)
+              (seq (methods opts nm (.getMethods owner)))))
+          (when (or (nil? ptags) (zero? (alength ptags)))
+            (when-some [f (field-exact opts owner nm)]
+              (cons f nil)))))))
 
 ;;; ------------------------------------------------------------------------
 

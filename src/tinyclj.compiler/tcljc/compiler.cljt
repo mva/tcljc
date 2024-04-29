@@ -1317,26 +1317,35 @@
              definterface* (definterface*-form form)
              instanceof* (instanceof*-form form)
              #_else nil)))
-       (starts-with-dot? ^boolean [^String s]
-         (and (= (.charAt s 0) \.) (> (.length s) 1)))
        (ends-with-dot? ^boolean [^String s]
          (let [len (.length s)]
            (and (= (.charAt s (- len 1)) \.)
                 (>= len 2) (not (= (.charAt s (- len 2)) \.)))))
+       (owner-of-member ^Class [^Symbol op-form]
+         ;; pre: (some? (namespace op-form))
+         (let [ns-part (namespace op-form)]
+           (if-some [x (classname-expr (symbol nil ns-part) (.ctx env))]
+             (x/const-value-if-type x)
+             (wrong-unresolved-nmsp ns-part op-form))))
        (compile-dotted-symbol ^Expr [^Symbol x [_ inst & formr :as form]]
          ;; Returns nil on mismatch.
          (let [nm (name x)]
            (cond
-             (starts-with-dot? nm)
+             (resolve/starts-with-dot? nm)
              (if (= nm "..")
                (do (wrong/check-argc-min 2 form)
                    (dot-form (reduce (fn [form member]
                                        (list '. form member))
                                      inst formr)))
-               (do (wrong/check-argc-min 1 form)
-                   (let [argv (expr-forms (rest form))]
-                     (invoke/dot-member x-env (x/type (nth argv 0)) (subs nm 1)
-                                        argv resolve/opts-virtual))))
+               (let [argv (expr-forms (rest form))]
+                 (wrong/check-argc-min 1 form)
+                 (if (some? (namespace x))
+                   (let [owner (owner-of-member x)
+                         argv (assoc argv (object 0) (tp/coerce (nth argv 0) owner))]
+                     (invoke/member x-env owner (subs nm 1)
+                                    argv resolve/opts-virtual))
+                   (invoke/dot-member x-env (x/type (nth argv 0)) (subs nm 1)
+                                      argv resolve/opts-virtual))))
              
              (and (nil? (namespace x)) (ends-with-dot? nm))
              (new-form (list* 'new (symbol nil (subs nm 0 (dec (count nm))))
@@ -1345,17 +1354,14 @@
              :else nil)))
        (compile-class-member-form ^Expr [^Symbol op-form form]
          ;; pre: (some? (namespace op-form))
-         (let [ns-part (namespace op-form)]
-           (if-some [x (classname-expr (symbol nil ns-part) (.ctx env))]
-             (let [owner (x/const-value-if-type x)
-                   argv (expr-forms (rest form))
-                   opts (-> resolve/opts-static
-                            (bit-set resolve/flag-no-candidate-returns-nil))]
-               (if-some [ptags (sig/param-tags-of op-form (.ctx env))]
-                 (compile-member-as-fn owner op-form ptags)
-                 (or (invoke/member x-env owner (name op-form) argv opts)
-                     (compile-member-as-fn owner op-form nil))))
-             (wrong-unresolved-nmsp ns-part op-form))))
+         (let [owner (owner-of-member op-form)
+               argv (expr-forms (rest form))
+               opts (-> resolve/opts-static
+                        (bit-set resolve/flag-no-candidate-returns-nil))]
+           (if-some [ptags (sig/param-tags-of op-form (.ctx env))]
+             (compile-member-as-fn owner op-form ptags)
+             (or (invoke/member x-env owner (name op-form) argv opts)
+                 (compile-member-as-fn owner op-form nil)))))
        (compile-list ^Expr [^ISeq form]
          (let [op-form (first form)]
            (if (symbol? op-form)
