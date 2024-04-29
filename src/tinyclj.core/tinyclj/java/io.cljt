@@ -26,12 +26,12 @@
     ^{:doc "Type object for a Java primitive byte array."
       :private true
       }
- byte-array-type byte*)
+ byte-array-type byte/1)
 
 (def
     ^{:doc "Type object for a Java primitive char array."
       :private true}
- char-array-type char*)
+ char-array-type char/1)
 
 (defprotocol ^{:added "1.2"} Coercions
   "Coerce between various 'resource-namish' things."

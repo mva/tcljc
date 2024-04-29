@@ -9,6 +9,7 @@
   (:require
    [tinyclj.string :as str])
   (:import
+   (clojure.lang Symbol)
    (java.lang.constant ClassDesc)
    (java.lang.invoke MethodHandles$Lookup)
    (java.net URLClassLoader URL)
@@ -85,20 +86,13 @@
    Thread$UncaughtExceptionHandler Thread$State
    Deprecated Override SuppressWarnings])
 
-(defn array-dimensions ^int [^String nm] ;zero if `nm` does not match #".+\*"
-  (let [len (.length nm)]
-    (loop [i 0]
-      (if (and (< (inc i) len) (= (.charAt nm (- len (inc i))) \*))
-        (recur (inc i))
-        i))))
-
-(defn strip-array-suffix ^clojure.lang.Symbol [^String nm ^int array-rank]
-  (symbol nil (.substring nm 0 (- (.length nm) array-rank))))
-
-(defn array-suffix ^String [^String nm ^int array-rank]
-  (if (zero? array-rank)
-    nm
-    (str nm (.repeat "*" array-rank))))
+(defn array-dimensions ^int [^Symbol tp] ;zero if not name of array type
+  (when (some? (namespace tp))
+    (let [nm (name tp)]
+      (when (= (.length nm) 1)
+        (let [n (- (int (.charAt nm 0)) (int \0))]
+          (when (<= 1 n 9)
+            n))))))
 
 (defn array-dims ^int [^Class tp]
   (loop [n 0, tp tp]
@@ -106,11 +100,16 @@
       (recur (inc n) (.componentType tp))
       n)))
 
+(defn array-class ^Class [^Class cl ^int array-rank]
+  (if (zero? array-rank)
+    cl
+    (recur (.arrayType cl) (dec array-rank))))
+
 (defn type-symbol ^clojure.lang.Symbol [^Class tp]
-  (loop [n 0, tp tp]
-    (if (.isArray tp)
-      (recur (inc n) (.componentType tp))
-      (symbol nil (array-suffix (.getName tp) n)))))
+  (let [n (array-dims tp)]
+    (if (zero? n)
+      (symbol nil (.getName tp))
+      (symbol (.getName tp) (str n)))))
 
 ;;; ------------------------------------------------------------------------
 

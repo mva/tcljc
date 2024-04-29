@@ -163,7 +163,7 @@
 
 
 
-;; Given a simple symbol or a string in type tag syntax, return the
+;; Given a simple or qualified symbol in type tag syntax, return the
 ;; imported class or the type instance from the dynamic class loader
 ;; of the application under construction.  Return nil if the type does
 ;; not exist.
@@ -171,22 +171,18 @@
   (letfn [(resolve-class-symbol ^Class [^Symbol tp]
             (or (.valAt (.get-imports ctx) tp)
                 (.resolveConstantDesc (ClassDesc/of (name tp))
-                                      (-> ctx .compile-io .lookup-in-pkg))))
-          (resolve-type-symbol ^Class [^Symbol tp]
-            (let [nm (name tp)
-                  array-rank (cfg/array-dimensions nm)]
-              (if (zero? array-rank) ;not an array & valAt lookup failed
-                (resolve-class-symbol tp)
-                (loop [cl (-> (cfg/strip-array-suffix nm array-rank)
-                              (resolve-class-symbol))
-                       i array-rank]
-                  (if (zero? i)
-                    cl
-                    (recur (.arrayType cl) (dec i)))))))]
+                                      (-> ctx .compile-io .lookup-in-pkg))))]
     (try
       (cond
         (class? tp) tp
-        (symbol? tp) (resolve-type-symbol tp)
+        (symbol? tp) (let [tp ^Symbol tp, nmsp (namespace tp)]
+                       (if (nil? nmsp)
+                         (resolve-class-symbol tp)
+                         (let [n (cfg/array-dimensions tp)]
+                           (when (pos? n)
+                             (-> (symbol nil nmsp)
+                                 (resolve-class-symbol)
+                                 (cfg/array-class n))))))
         :else nil)
       (catch ClassNotFoundException _
         nil))))

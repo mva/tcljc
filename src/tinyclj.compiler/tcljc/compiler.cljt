@@ -170,7 +170,7 @@
     (wrong/syntax "expect member name instead of" x)))
 
 (defn- ensure-classname ^Class [^Expr x]
-  (if-some [tp (x/classname-type x)]
+  (if-some [tp (x/const-value-if-type x)]
     tp
     (x/wrong-type "expect class name" x))) ;wrong type or not constant
 
@@ -183,16 +183,24 @@
                   (implements-ifn? op-x ctx))
       (x/wrong-type "called function's type does not implement `IFn`" op-x))))
 
-(defn classname-expr ^Const [ssym ^Ctx ctx]
-  (when (symbol? ssym)
-    (when-some [tp (ctx/lookup-type ssym ctx)]
+;;; Returns nil if `sym` is not a symbol denoting a type.
+(defn type-expr ^Const [sym ^Ctx ctx]
+  (when (symbol? sym)
+    (when-some [tp (ctx/lookup-type sym ctx)]
       (x/const jb/Class tp))))
+
+;;; Returns nil if `sym` is not a symbol or if it is a type expresssion
+;;; (e.g. an array type).
+(defn classname-expr ^Const [sym ^Ctx ctx]
+  (when-some [tp (type-expr sym ctx)]
+    (when (nil? (namespace sym)) ;reject something like `Classname/digit`
+      tp)))
 
 (defn add-imports ^Expr [import-map ^Ctx ctx]
   (assert (identical? :import (:tag import-map)))
   (reduce (fn [res cl-nm]
             (if-some [x (classname-expr cl-nm ctx)]
-              (let [cl (x/classname-type x)]
+              (let [cl (x/const-value-if-type x)]
                 (.put-import ctx (jb/import-symbol-short cl) cl)
                 x)
               (sig/wrong-class cl-nm)))
@@ -490,7 +498,7 @@
 
 (defn- resolve-sname-global ^Expr [^Symbol sym ^Ctx ctx]
   (or (ctx/lookup-sname-global sym ctx)
-      (classname-expr sym ctx)))
+      (type-expr sym ctx)))
 
 (defn- resolve-qname-global ^Expr [^Symbol sym ^Ctx ctx]
   (ctx/lookup-qname-global sym ctx))
@@ -853,7 +861,7 @@
            (add-imports import-map (.ctx env))))
        
        (dot-form* ^Expr [^long x-env ^Expr cl-or-inst ^String nm arg-forms]
-         (if-some [owner (x/classname-type cl-or-inst)]
+         (if-some [owner (x/const-value-if-type cl-or-inst)]
            (let [argv (expr-forms arg-forms)]
              (invoke/dot-member x-env owner nm argv resolve/opts-static))
            (let [argv (expr-forms* [cl-or-inst] arg-forms)]
@@ -1095,17 +1103,14 @@
                     (java.lang.classfile.instruction.MonitorInstruction/of opc))))
 
        (class-const-or-expr ^Expr [form]
-         (-> (if (symbol? form)
-               (or (when (nil? (namespace form))
-                     (classname-expr form (.ctx env)))
-                   (expr-form form))
-               (expr-form form))
+         (-> (or (type-expr form (.ctx env))
+                 (expr-form form))
              (consume jb/Class "type expression")))
        (new-form ^Expr [[_ cl-arg & args :as form]]
          (wrong/check-argc-min 1 form)
          (let [cn-expr (class-const-or-expr cl-arg)
                argv (expr-forms args)
-               tp (x/classname-type cn-expr)]
+               tp (x/const-value-if-type cn-expr)]
            (cond
              (nil? tp)                  ;implied by `cn-expr` of nil
              (wrong/syntax "classname must be symbol or string" cl-arg)
@@ -1126,7 +1131,7 @@
          (wrong/check-argc 2 form)
          (let [cn-expr (class-const-or-expr cl-arg)
                arg (expr-form arg)]
-           (if-some [tp (x/classname-type cn-expr)]
+           (if-some [tp (x/const-value-if-type cn-expr)]
              (do
                (when (jb/primitive? tp)
                  (x/wrong-type (str "expect class, array, or interface type")
@@ -1218,9 +1223,12 @@
                        (map consume-for-descriptor (expr-forms elems))
                        mhd))
        (resolve-class-member ^Expr [^Symbol sym] ;pre: (some? (namespace sym))
-         (let [ns-part (namespace sym)]
+         (let [ns-part (namespace sym)
+               array-rank (cfg/array-dimensions sym)]
            (if-some [tp (ctx/get-type (symbol nil ns-part) (.ctx env))]
-             (or (invoke/try-load-static-field x-env tp (name sym))
+             (or (when (pos? array-rank) ;array type `Classname/digit`
+                   (x/const jb/Class (cfg/array-class tp array-rank)))
+                 (invoke/try-load-static-field x-env tp (name sym))
                  (let [ptags (sig/param-tags-of sym (.ctx env))]
                    (compile-member-as-fn tp sym ptags)))
              (wrong-unresolved-nmsp ns-part sym))))
@@ -1339,7 +1347,7 @@
          ;; pre: (some? (namespace op-form))
          (let [ns-part (namespace op-form)]
            (if-some [x (classname-expr (symbol nil ns-part) (.ctx env))]
-             (let [owner (x/classname-type x)
+             (let [owner (x/const-value-if-type x)
                    argv (expr-forms (rest form))
                    opts (-> resolve/opts-static
                             (bit-set resolve/flag-no-candidate-returns-nil))]

@@ -9,22 +9,22 @@
   (:require [tcljc.bootstrap :refer [asm-expr call-expr]]
             [tinyclj.alpha.ptest :refer :all]))
 
-(deftest c-style-array-syntax
+(deftest array-type-syntax
   ;; class values
   (is (= '[(LDC "Object[]") (ARETURN)]
-         (asm-expr java.lang.Object*)))
+         (asm-expr java.lang.Object/1)))
   (is (= '[(LDC "Object[][]") (ARETURN)]
-         (asm-expr java.lang.Object**)))
+         (asm-expr java.lang.Object/2)))
 
   (is (= '[(LDC "Object[]") (ARETURN)]
-         (asm-expr Object*)))
+         (asm-expr Object/1)))
   (is (= '[(LDC "Object[][]") (ARETURN)]
-         (asm-expr Object**)))
+         (asm-expr Object/2)))
   
   (is (= '[(LDC "int[]") (ARETURN)]
-         (asm-expr int*)))
+         (asm-expr int/1)))
   (is (= '[(LDC "int[][]") (ARETURN)]
-         (asm-expr int**)))
+         (asm-expr int/2)))
   
   ;; array creation using (new <type> ...) syntax
   (is (= '[(ICONST_2)
@@ -52,36 +52,7 @@
   (is (= '[(ICONST_2)
            (ANEWARRAY "int[][]")
            (ARETURN)]
-         (asm-expr (new int/2 2))))
-
-  ;; array creation using (<type>. ...) syntax -- not sure if this is
-  ;; a good idea, but it should work for symmetry reasons
-  (is (= '[(ICONST_2)
-           (ANEWARRAY "Object[]")
-           (ARETURN)]
-         (asm-expr (java.lang.Object*. 2))))
-  (is (= '[(ICONST_2)
-           (ANEWARRAY "Object[][]")
-           (ARETURN)]
-         (asm-expr (java.lang.Object**. 2))))
-
-  (is (= '[(ICONST_2)
-           (ANEWARRAY "Object[]")
-           (ARETURN)]
-         (asm-expr (Object*. 2))))
-  (is (= '[(ICONST_2)
-           (ANEWARRAY "Object[][]")
-           (ARETURN)]
-         (asm-expr (Object**. 2))))
-
-  (is (= '[(ICONST_2)
-           (NEWARRAY "int[]")
-           (ARETURN)]
-         (asm-expr (int*. 2))))
-  (is (= '[(ICONST_2)
-           (ANEWARRAY "int[][]")
-           (ARETURN)]
-         (asm-expr (int**. 2)))))
+         (asm-expr (new int/2 2)))))
 
 
 (deftest make-array-test

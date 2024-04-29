@@ -613,8 +613,8 @@
                         (Arrays/hashCode objs)))
                  (def hash-varargs-member
                    (fn* hash-varargs-member ^int [& ^Object/1 objs]
-                        (^{:param-tags [Object*]} Arrays/hashCode objs)))
-                 (def hash-from-member ^{:param-tags [Object*]} Arrays/hashCode)
+                        (^{:param-tags [Object/1]} Arrays/hashCode objs)))
+                 (def hash-from-member ^{:param-tags [Object/1]} Arrays/hashCode)
                  
                  (ns pkg.ns0
                    (:require pkg.exp))

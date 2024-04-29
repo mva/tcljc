@@ -3947,7 +3947,7 @@
   {:added "1.0"
    :static true}
   ^Object/2 [^java.util.Collection coll]
-    (let [ret ^Object/2 (make-array Object* (. coll (size)))]
+    (let [ret ^Object/2 (make-array Object/1 (. coll (size)))]
       (loop [i 0 xs (seq coll)]
         (when xs
           (aset ret i (to-array (first xs)))

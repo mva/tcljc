@@ -26,7 +26,7 @@
          (nmsp '[(ns pkg.ns0)
                  (definterface* IInterface
                    (foo ^int [^Class cl]))
-                 (def ^pkg.ns0.IInterface* a)]))))
+                 (def ^pkg.ns0.IInterface/1 a)]))))
 
 (deftest default-type-test
   (is (= '[[(CLASS Vx [PUBLIC INTERFACE ABSTRACT] "pkg/ns0/IInterface")

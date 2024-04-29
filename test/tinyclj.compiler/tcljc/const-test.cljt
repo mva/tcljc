@@ -246,14 +246,14 @@
          (asm-expr java.lang.Object)))
   (is (= '[(LDC "Object[]")
            (ARETURN)]
-         (asm-expr java.lang.Object*)))
+         (asm-expr java.lang.Object/1)))
 
   ;; regular quote
   (is (= '[(LDC [:bsm-quote "list" "Lclojure/lang/IPersistentList;"
                  [[:bsm-quote "symbol" "Lclojure/lang/Symbol;"
-                   ["java.lang.Object*"]]]])
+                   ["java.lang.Object" "1"]]]])
            (ARETURN)]
-         (asm-expr '(java.lang.Object*))))
+         (asm-expr '(java.lang.Object/1))))
 
   ;; syntax quote
   (is (= '[(LDC [:bsm-quote "symbol" "Lclojure/lang/Symbol;"
@@ -261,10 +261,10 @@
            (ARETURN)]
          (str-expr "`java.lang.Object")))
   (is (= '[(LDC [:bsm-quote "symbol" "Lclojure/lang/Symbol;"
-                 ["java.lang.Object*"]])
+                 ["java.lang.Object" "1"]])
            (ARETURN)]
-         (str-expr "`java.lang.Object*")))
+         (str-expr "`java.lang.Object/1")))
   (is (= '[(LDC [:bsm-quote "symbol" "Lclojure/lang/Symbol;"
-                 ["java.lang.Object*"]])
+                 ["java.lang.Object" "1"]])
            (ARETURN)]
-         (str-expr "`Object*"))))
+         (str-expr "`Object/1"))))

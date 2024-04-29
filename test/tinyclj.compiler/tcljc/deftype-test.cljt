@@ -54,9 +54,9 @@
                    [^float x ^float y ^float z]
                    :implements
                    [clojure.lang.IType])
-                 (def ^pkg.ns0.Vec3* a)]))))
+                 (def ^pkg.ns0.Vec3/1 a)]))))
 
-(deftest c-style-array-syntax
+(deftest array-type-syntax
   (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/T"
                    nil "java/lang/Object" [IType])
             [(FIELD [PUBLIC FINAL] "x" "[Ljava/lang/Object;")]
@@ -96,7 +96,7 @@
                     ^int/1 z]
                    :implements
                    [clojure.lang.IType])
-                 (def ^pkg.ns0.T* a)]))))
+                 (def ^pkg.ns0.T/1 a)]))))
 
 (deftest data-only-reference-within-do
   (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/A"
@@ -1171,7 +1171,7 @@
                    :implements
                    [clojure.lang.IType]
                    (toString [_] (.toString left)))
-                 (def ^pkg.ns0.Node* a)]))) ;non-trivial descriptor
+                 (def ^pkg.ns0.Node/1 a)]))) ;non-trivial descriptor
   (is (= exp-simple-self-reference-field
          (nmsp '[(ns pkg.ns0)
                  (deftype*
@@ -1181,7 +1181,7 @@
                    :implements
                    [clojure.lang.IType]
                    (toString [_] (.toString left)))
-                 (def ^pkg.ns0.Node* a)]))) ;non-trivial descriptor
+                 (def ^pkg.ns0.Node/1 a)]))) ;non-trivial descriptor
   (is (= exp-simple-self-reference-field
          (nmsp '[(ns pkg.ns0)
                  (deftype*
@@ -1191,7 +1191,7 @@
                    :implements
                    [clojure.lang.IType]
                    (toString [_] (.toString left)))
-                 (def ^pkg.ns0.Node* a)])))) ;non-trivial descriptor
+                 (def ^pkg.ns0.Node/1 a)])))) ;non-trivial descriptor
 
 ;;; EXPERIMENTAL
 (deftest array-self-reference-field
@@ -1228,11 +1228,11 @@
                  (deftype*
                    pkg.ns0/Node
                    pkg.ns0.Node
-                   [^pkg.ns0.Node* nds]
+                   [^pkg.ns0.Node/1 nds]
                    :implements
                    [clojure.lang.IType]
                    (toString [_] (.toString nds)))
-                 (def ^pkg.ns0.Node* a)])))) ;non-trivial descriptor
+                 (def ^pkg.ns0.Node/1 a)])))) ;non-trivial descriptor
 
 ;;; ------------------------------------------------------------------------
 

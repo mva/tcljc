@@ -309,9 +309,9 @@
   (.equals jb/jvm-int-zero (.const-value x)))
 
 
-;;; Returns the class instance if `x` is a class name.  `x` can be
-;;; nil.
-(defn classname-type ^Class [^Expr x]
+;;; Returns the class instance if `x` is a class name or a type
+;;; expression.  `x` can be nil.
+(defn const-value-if-type ^Class [^Expr x]
   (when (and (const? x) (class? (.const-value x)))
     (.const-value x)))
 

@@ -69,10 +69,7 @@
 (deftest constructor-value-errors-test
   ;; interface has no constructor
   (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
-                        (asm-expr Runnable/new)))
-  ;; array type has no constructor
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
-                        (asm-expr Object*/new))))
+                        (asm-expr Runnable/new))))
 
 (deftest value-of-Object-constructor-test
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
@@ -117,7 +114,7 @@
            (INVOKESTATIC String "format"
                          "(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;")
            (ARETURN)]
-         (asm-expr (let* [f ^{:param-tags [String Object*]} String/format]
+         (asm-expr (let* [f ^{:param-tags [String Object/1]} String/format]
                      (f "%10s" "123")))))
 
   (is (= '[["LOCAL 0: Object[] arr"]
@@ -133,7 +130,7 @@
          ;; wrapping the arguments is always created even if an array
          ;; value matching the vararg array's type is provided.
          (asm-expr [^Object/1 arr]
-                   (let* [f ^{:param-tags [String Object*]} String/format]
+                   (let* [f ^{:param-tags [String Object/1]} String/format]
                      (f "%10s" arr))))))
 
 (deftest virtual-varargs-method-test
@@ -151,7 +148,7 @@
            (INVOKEVIRTUAL String "formatted"
                           "([Ljava/lang/Object;)Ljava/lang/String;")
            (ARETURN)]
-         (asm-expr (let* [f ^{:param-tags [Object*]} String/formatted]
+         (asm-expr (let* [f ^{:param-tags [Object/1]} String/formatted]
                      (f "%10s" "123")))))
 
   (is (= '[["LOCAL 0: Object[] arr"]
@@ -163,7 +160,7 @@
            (ARETURN)]
          ;; like static test above: check Clojure calling convection
          (asm-expr [^Object/1 arr]
-                   (let* [f ^{:param-tags [Object*]} String/formatted]
+                   (let* [f ^{:param-tags [Object/1]} String/formatted]
                      (f "%10s" arr))))))
 
 (deftest let-value-of-executable-then-invoke-test

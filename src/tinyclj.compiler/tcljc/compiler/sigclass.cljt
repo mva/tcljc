@@ -120,11 +120,10 @@
             ;; used by definterface to accept class names without
             ;; existing definition
             (if (symbol? x)
-              (let [nm (name x)
-                    array-rank (cfg/array-dimensions nm)]
+              (let [array-rank (cfg/array-dimensions x)]
                 (if (zero? array-rank)
                   (symbol-class-desc x)
-                  (-> (cfg/strip-array-suffix nm array-rank)
+                  (-> (symbol nil (namespace x))
                       (symbol-class-desc)
                       (.arrayType array-rank))))
               (get-cld x)))]
