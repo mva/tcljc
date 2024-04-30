@@ -1117,7 +1117,7 @@
              
              (jb/array? tp)
              (let [lengthv (mapv #(adapt/checked adapt/numeric-to-int %) argv)
-                   an (cfg/array-dims tp)]
+                   an (cfg/type-dimensions tp)]
                (if (<= 1 (count lengthv) an)
                  (x/new-array x-env tp lengthv)
                  (wrong/other (str (if (= an 1)
@@ -1224,10 +1224,10 @@
                        mhd))
        (resolve-class-member ^Expr [^Symbol sym] ;pre: (some? (namespace sym))
          (let [ns-part (namespace sym)
-               array-rank (cfg/array-dimensions sym)]
+               array-rank (cfg/spec-dimensions sym)]
            (if-some [tp (ctx/get-type (symbol nil ns-part) (.ctx env))]
              (or (when (pos? array-rank) ;array type `Classname/digit`
-                   (x/const jb/Class (cfg/array-class tp array-rank)))
+                   (x/const jb/Class (cfg/array-type-of-class tp array-rank)))
                  (invoke/try-load-static-field x-env tp (name sym))
                  (let [ptags (sig/param-tags-of sym (.ctx env))]
                    (compile-member-as-fn tp sym ptags)))

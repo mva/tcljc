@@ -86,7 +86,7 @@
    Thread$UncaughtExceptionHandler Thread$State
    Deprecated Override SuppressWarnings])
 
-(defn array-dimensions ^int [^Symbol tp] ;zero if not name of array type
+(defn spec-dimensions ^int [^Symbol tp] ;zero if not name of array type
   (when (some? (namespace tp))
     (let [nm (name tp)]
       (when (= (.length nm) 1)
@@ -94,19 +94,19 @@
           (when (<= 1 n 9)
             n))))))
 
-(defn array-dims ^int [^Class tp]
+(defn type-dimensions ^int [^Class tp]
   (loop [n 0, tp tp]
     (if (.isArray tp)
       (recur (inc n) (.componentType tp))
       n)))
 
-(defn array-class ^Class [^Class cl ^int array-rank]
+(defn array-type-of-class ^Class [^Class cl ^int array-rank]
   (if (zero? array-rank)
     cl
     (recur (.arrayType cl) (dec array-rank))))
 
 (defn type-symbol ^clojure.lang.Symbol [^Class tp]
-  (let [n (array-dims tp)]
+  (let [n (type-dimensions tp)]
     (if (zero? n)
       (symbol nil (.getName tp))
       (symbol (.getName tp) (str n)))))

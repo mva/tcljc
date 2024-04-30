@@ -178,11 +178,11 @@
         (symbol? tp) (let [tp ^Symbol tp, nmsp (namespace tp)]
                        (if (nil? nmsp)
                          (resolve-class-symbol tp)
-                         (let [n (cfg/array-dimensions tp)]
+                         (let [n (cfg/spec-dimensions tp)]
                            (when (pos? n)
                              (-> (symbol nil nmsp)
                                  (resolve-class-symbol)
-                                 (cfg/array-class n))))))
+                                 (cfg/array-type-of-class n))))))
         :else nil)
       (catch ClassNotFoundException _
         nil))))
