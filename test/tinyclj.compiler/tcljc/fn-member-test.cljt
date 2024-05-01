@@ -216,6 +216,26 @@
   (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
                         (asm-expr (System/-out)))))
 
+(deftest invoked-virtual-method-owner-test
+  ;; owner is java.lang.String
+  (let [exp '[(LDC "foo")
+              (INVOKEVIRTUAL String "toString" "()Ljava/lang/String;")
+              (ARETURN)]]
+    (is (= exp (asm-expr (.toString "foo"))))
+    (is (= exp (asm-expr (String/.toString "foo"))))
+    (is (= exp (asm-expr (^{:param-tags [_]} String/.toString "foo"))))
+    (is (= exp (asm-expr (^{:param-tags [Object]} String/.toString "foo"))))
+    (is (= exp (asm-expr (^{:param-tags [String]} String/.toString "foo")))))
+  ;; owner is java.lang.Object
+  (let [exp '[(LDC "foo")
+              (INVOKEVIRTUAL Object "toString" "()Ljava/lang/String;")
+              (ARETURN)]]
+    (is (= exp (asm-expr (.toString ^Object (identity "foo")))))
+    (is (= exp (asm-expr (Object/.toString "foo"))))
+    (is (= exp (asm-expr (^{:param-tags [_]} Object/.toString "foo"))))
+    (is (= exp (asm-expr (^{:param-tags [Object]} Object/.toString "foo"))))
+    (is (= exp (asm-expr (^{:param-tags [String]} Object/.toString "foo"))))))
+
 (deftest invoke-virtual-field-test
   (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/R"
                    nil "java/lang/Record" [IType])
