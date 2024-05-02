@@ -190,10 +190,10 @@
               #_REF_newInvokeSpecial 8 Opcode/INVOKESPECIAL
               #_REF_invokeInterface 9 Opcode/INVOKEINTERFACE)]
     (if (< (.refKind mhd) #_REF_invokeVirtual 5)
-      (.fieldInstruction xb opc (.fieldRefEntry cp owner nat))
-      (.invokeInstruction xb opc (if (.isOwnerInterface mhd)
-                                   (.interfaceMethodRefEntry cp owner nat)
-                                   (.methodRefEntry cp owner nat))))))
+      (.fieldAccess xb opc (.fieldRefEntry cp owner nat))
+      (.invoke xb opc (if (.isOwnerInterface mhd)
+                        (.interfaceMethodRefEntry cp owner nat)
+                        (.methodRefEntry cp owner nat))))))
 
 ;;; ------------------------------------------------------------------------
 
@@ -218,7 +218,7 @@
 (deftype LdStConstant [^ConstantDesc const]
   ILdStInstr
   (emit-load [_ xb]
-    (.constantInstruction xb const))
+    (.loadConstant xb const))
   (emit-store [_ xb binding?]
     (throw (UnsupportedOperationException.)))
   (emit-iinc [_ xb iinc-delta]
@@ -244,7 +244,7 @@
 (deftype LdStReceiver [^TypeDescriptor$OfField tp ^String mnm]
   ILdStInstr
   (emit-load [_ xb]
-    (.loadInstruction xb TypeKind/ReferenceType (.receiverSlot xb)))
+    (.loadLocal xb TypeKind/ReferenceType (.receiverSlot xb)))
   (emit-store [_ xb binding?]
     (assert binding?)
     (when cfg/enable-local-variables
@@ -260,11 +260,11 @@
                         ^int param-no]
   ILdStInstr
   (emit-load [_ xb]
-    (.loadInstruction xb (TypeKind/from tp) (.parameterSlot xb param-no)))
+    (.loadLocal xb (TypeKind/from tp) (.parameterSlot xb param-no)))
   (emit-store [_ xb binding?]
     (let [slot (.parameterSlot xb param-no)]
       (when-not binding?
-        (.storeInstruction xb (TypeKind/from tp) slot))
+        (.storeLocal xb (TypeKind/from tp) slot))
       (when (and cfg/enable-local-variables binding?)
         (.localVariable xb slot mnm (rt/cd-of tp)
                         (.startLabel xb) (.endLabel xb)))))
@@ -277,9 +277,9 @@
 (deftype LdStLocal [^TypeDescriptor$OfField tp ^String mnm ^int slot]
   ILdStInstr
   (emit-load [_ xb]
-    (.loadInstruction xb (TypeKind/from tp) slot))
+    (.loadLocal xb (TypeKind/from tp) slot))
   (emit-store [_ xb binding?]
-    (.storeInstruction xb (TypeKind/from tp) slot)
+    (.storeLocal xb (TypeKind/from tp) slot)
     (when (and cfg/enable-local-variables binding?)
       (let [label (.newLabel xb)]
         (-> (.labelBinding xb label)
@@ -377,7 +377,7 @@
               (doseq [param-ld param-lds]
                 (ld-insn xb param-ld))
               (doseq [const dflt-consts]
-                (.constantInstruction xb const))
+                (.loadConstant xb const))
               (.invokespecial xb this-class ConstantDescs/INIT_NAME
                               (parameter-mtd rt/void [] primary-param-lds))
               (.return_ xb))]
@@ -447,15 +447,15 @@
     (letfn [(label+return [^CodeBuilder xb ^Label label ^ConstantDesc const]
               (cond-> xb
                 (some? label) (.labelBinding label)
-                true (.constantInstruction const)
+                true (.loadConstant const)
                 true (.areturn)))
             
             (branch-on-opnd [[k v]]
               (let [start-false (.newLabel xb)]
                 (if (zero? ^int k)
-                  (.branchInstruction xb Opcode/IFNE start-false)
-                  (-> (.constantInstruction xb k)
-                      (.branchInstruction Opcode/IF_ICMPNE start-false)))
+                  (.branch xb Opcode/IFNE start-false)
+                  (-> (.loadConstant xb k)
+                      (.branch Opcode/IF_ICMPNE start-false)))
                 (-> (label+return xb nil v)
                     (label+return start-false default))))
             

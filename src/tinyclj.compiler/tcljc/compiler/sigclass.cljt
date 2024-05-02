@@ -254,7 +254,7 @@
                              ^FieldDef field]
           (-> (.aload xb 0)
               (.getfield this-class (.mnm field) (.tpd field))
-              (.returnInstruction (TypeKind/from (.tpd field)))))
+              (.return_ (TypeKind/from (.tpd field)))))
         
         (kw-instr ^CodeBuilder [^CodeBuilder xb ^FieldDef fdef]
           (rt/load-constant xb (keyword nil (.mnm fdef))))
@@ -348,7 +348,7 @@
                    (cond-> (.aload xb 0)
                      (= (.invocationName dcsd) "equals") (.aload 1)
                      true (.invokedynamic dcsd)
-                     true (.returnInstruction tk))))))
+                     true (.return_ tk))))))
             (object-method-args ^ConstantDesc/1 [^IPersistentVector fieldv]
               (let [n (count fieldv)
                     a (new ConstantDesc/1 (+ n 2))]

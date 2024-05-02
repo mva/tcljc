@@ -127,7 +127,7 @@
           (deref-var ^CodeBuilder [^CodeBuilder xb ^Class tp]
             (cond-> (cf/invoke xb rt/mhd-Var-deref)
               (not (jb/object? tp))
-              (.typeCheckInstruction Opcode/CHECKCAST (rt/cd-of tp))))
+              (.checkcast (rt/cd-of tp))))
           (binding-ref ^CodeBuilder [^CodeBuilder xb ^BindingRef bref]
             ;; argument list of a binding can refer to a macro or
             ;; primitive function
@@ -304,11 +304,11 @@
                                       ^Expr if-true ^Expr if-false]
             (let [start-false (.newLabel xb), end-false (.newLabel xb)
                   opc (branch-opcode! xb (x/with-negate-cmp branch-to-true))]
-              (-> (.branchInstruction xb opc start-false)
+              (-> (.branch xb opc start-false)
                   (expr-insns es if-true)
                   (cond-> #_xb
                     (x/returns? if-true)
-                    (.branchInstruction Opcode/GOTO end-false))
+                    (.branch Opcode/GOTO end-false))
                   (.labelBinding start-false)
                   (expr-insns es if-false)
                   (.labelBinding end-false))))
@@ -316,7 +316,7 @@
                                  ^Expr if-true]
             (let [end-true (.newLabel xb)
                   opc (branch-opcode! xb (x/with-negate-cmp branch-to-true))]
-              (-> (.branchInstruction xb opc end-true)
+              (-> (.branch xb opc end-true)
                   (expr-insns es if-true)
                   (.labelBinding end-true))))
           (split-join-insn ^CodeBuilder [^CodeBuilder xb ^Branch branch-to-true
@@ -380,7 +380,7 @@
               (assert (= (x/arg-count x) (+ n 2)))
               (expr-insns xb es body-expr)
               (when (x/returns? body-expr)
-                (.branchInstruction xb Opcode/GOTO f-label))
+                (.branch xb Opcode/GOTO f-label))
               (.labelBinding xb end-body)
               ;; here holds: the body's bytecode region [start-body,
               ;; end-body[ is not empty, because it holds either
@@ -394,7 +394,7 @@
                   (-> (.labelBinding xb (nth c-labelv i))
                       (expr-insns es catch-expr)
                       (cond-> (x/returns? catch-expr)
-                        (.branchInstruction Opcode/GOTO f-label)))))
+                        (.branch Opcode/GOTO f-label)))))
               (boolean (some x/returns? (butlast (x/argv x))))))
           (try-catch-finally ^CodeBuilder [^CodeBuilder xb ^TryCatchFinally x]
             (let [finally-statm ^Expr (peek (x/argv x))
@@ -505,7 +505,7 @@
           (-> xb (argv-insns) (fn-patch-insn ^FnPatch x))
           Recur
           (-> (recur-store-insns xb (.bv ^Recur x) (x/argv x))
-              (.branchInstruction Opcode/GOTO (.recur-target es)))
+              (.branch Opcode/GOTO (.recur-target es)))
           NewArray
           (new-array-insn xb ^NewArray x)
           VarRef

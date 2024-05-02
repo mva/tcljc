@@ -147,7 +147,7 @@
                       (let [s (if (nmsp/core-lib? nmsp)
                                 "" ;suppress internal details of core lib
                                 (str/join "," (sort (.req-strs nmsp))))]
-                        (-> xb (.constantInstruction s) (.areturn))))]
+                        (-> xb (.loadConstant s) (.areturn))))]
     (cf/with-cbh [cb]
       (-> (.withFlags cb ClassFile/ACC_PUBLIC)
           (.withSuperclass (segment-cld segm -1))

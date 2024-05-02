@@ -361,6 +361,6 @@
 
 (defn load-constant ^CodeBuilder [^CodeBuilder xb ^Object c]
   (cond
-    (instance? ConstantDesc c) (.constantInstruction xb ^ConstantDesc c)
+    (instance? ConstantDesc c) (.loadConstant xb ^ConstantDesc c)
     (instance? LoadableConstantEntry c) (.ldc xb ^LoadableConstantEntry c)
     :else (recur xb (loadable-entry (.constantPool xb) c))))

@@ -32,11 +32,11 @@
           (when virtual?
             (.aload xb (.receiverSlot xb)))
           (dotimes [i (.parameterCount mtd)]
-            (.loadInstruction xb (TypeKind/from (.parameterType mtd i))
-                              (.parameterSlot xb i)))
+            (.loadLocal xb (TypeKind/from (.parameterType mtd i))
+                        (.parameterSlot xb i)))
           (-> (cf/invoke xb rt/mhd-array-to-iseq)
               (cf/invoke mhd-to)
-              (.returnInstruction (TypeKind/from (.returnType mtd)))))]
+              (.return_ (TypeKind/from (.returnType mtd)))))]
   
   (defn bridge-method ^ClassBuilder [^ClassBuilder cb
                                      ^DirectMethodHandleDesc mhd-from
