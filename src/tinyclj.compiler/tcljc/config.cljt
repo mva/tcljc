@@ -109,7 +109,11 @@
   (let [n (type-dimensions tp)]
     (if (zero? n)
       (symbol nil (.getName tp))
-      (symbol (.getName tp) (str n)))))
+      (symbol (loop [cl tp]
+                (if (.isArray cl)
+                  (recur (.componentType cl))
+                  (.getName cl)))
+              (str n)))))
 
 ;;; ------------------------------------------------------------------------
 
