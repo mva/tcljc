@@ -406,11 +406,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: Object n"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ALOAD_2)
              (PUTFIELD . "n" "Ljava/lang/Object;")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(Ljava/lang/Object;)Lpkg/ns0/f$self-ref;")
@@ -698,14 +698,14 @@
              #_["LOCAL 2: int n"]
              #_["LOCAL 3: int n^1"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ILOAD_2)
              (PUTFIELD . "n" "I")
              (ALOAD_0)
              (ILOAD_3)
              (PUTFIELD . "n^1" "I")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(II)Lpkg/ns0/f$g;")
@@ -830,11 +830,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: int param"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ILOAD_2)
              (PUTFIELD . "param" "I")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(I)Lpkg/ns0/top$anon;")
@@ -896,11 +896,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: int param"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ILOAD_2)
              (PUTFIELD . "param" "I")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(I)Lpkg/ns0/top$hint-fn$nested;")
@@ -1006,11 +1006,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: int param"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ILOAD_2)
              (PUTFIELD . "param" "I")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(I)Lpkg/ns0/top$f;")

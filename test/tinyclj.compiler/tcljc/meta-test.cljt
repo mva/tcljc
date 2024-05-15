@@ -153,11 +153,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: int a"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ILOAD_2)
              (PUTFIELD . "a" "I")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(I)Lpkg/ns0/mk-add1$add1;")

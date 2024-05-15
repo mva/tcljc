@@ -370,11 +370,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: String s"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ALOAD_2)
              (PUTFIELD . "s" "Ljava/lang/String;")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(Ljava/lang/String;)Lpkg/ns0/mk-as-list$as-list;")
@@ -552,11 +552,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: String s"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ALOAD_2)
              (PUTFIELD . "s" "Ljava/lang/String;")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(Ljava/lang/String;)Lpkg/ns0/mk-as-list$as-list;")
@@ -885,11 +885,11 @@
              #_["LOCAL 1: IPersistentMap __meta"]
              #_["LOCAL 2: Object a"]
              (ALOAD_0)
-             (ALOAD_1)
-             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
-             (ALOAD_0)
              (ALOAD_2)
              (PUTFIELD . "a" "Ljava/lang/Object;")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (RETURN)]
             
             [(METHOD [PUBLIC STATIC FINAL] "__create" "(Ljava/lang/Object;)Lpkg/ns0/f$callee-gets-iseq;")

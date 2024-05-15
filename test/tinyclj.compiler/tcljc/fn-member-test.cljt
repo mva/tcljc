@@ -243,10 +243,10 @@
             
             [(METHOD [PUBLIC] "<init>" "(I)V")
              (ALOAD_0)
-             (INVOKESPECIAL Record "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "field" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Record "<init>" "()V")
              (RETURN)]
             [(METHOD [PUBLIC FINAL] "toString" "()Ljava/lang/String;")
              (ALOAD_0)
@@ -281,10 +281,10 @@
             
             [(METHOD [PUBLIC] "<init>" "(I)V")
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "field" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]]
            
            [(CLASS Vx [PUBLIC] "pkg/ns0/_10")

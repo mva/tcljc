@@ -37,10 +37,10 @@
              #_["LOCAL 0: uninitialized_this_type __this"]
              #_["LOCAL 1: int x"]
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "x" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]
             
             [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")
@@ -79,10 +79,10 @@
              #_["LOCAL 0: uninitialized_this_type __this"]
              #_["LOCAL 1: int x"]
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "x" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]
             
             [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")
@@ -122,10 +122,10 @@
              #_["LOCAL 0: uninitialized_this_type __this"]
              #_["LOCAL 1: int x"]
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "x" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]
             
             [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")
@@ -164,10 +164,10 @@
              #_["LOCAL 0: uninitialized_this_type __this"]
              #_["LOCAL 1: int x"]
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "x" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]
             
             [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")
@@ -207,10 +207,10 @@
              #_["LOCAL 0: uninitialized_this_type __this"]
              #_["LOCAL 1: int x"]
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "x" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]
             
             [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")
@@ -259,13 +259,13 @@
              #_["LOCAL 1: int x"]
              #_["LOCAL 2: int y"]
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ILOAD_1)
              (PUTFIELD . "x" "I")
              (ALOAD_0)
              (ILOAD_2)
              (PUTFIELD . "y" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]
             
             [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")

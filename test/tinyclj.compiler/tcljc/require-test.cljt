@@ -390,13 +390,13 @@
             
             [(METHOD [PUBLIC] "<init>" "(Ljava/lang/Object;[Ljava/util/function/Consumer;)V")
              (ALOAD_0)
-             (INVOKESPECIAL Object "<init>" "()V")
-             (ALOAD_0)
              (ALOAD_1)
              (PUTFIELD . "value" "Ljava/lang/Object;")
              (ALOAD_0)
              (ALOAD_2)
              (PUTFIELD . "hooks" "[Ljava/util/function/Consumer;")
+             (ALOAD_0)
+             (INVOKESPECIAL Object "<init>" "()V")
              (RETURN)]]
            
            [(CLASS Vx [PUBLIC] "pkg/exp/_10")

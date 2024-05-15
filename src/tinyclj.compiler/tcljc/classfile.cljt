@@ -353,16 +353,18 @@
   (let [super-argn (-> super-mhd .invocationType .parameterCount)
         xbh (with-xbh [xb]
               (assert (= (+ super-argn (count field-sts)) (count param-lds)))
-              (.aload xb 0)
-              (doseq [param-ld (take super-argn param-lds)]
-                (ld-insn xb param-ld))
-              (invoke xb super-mhd)
+              ;; assign instance fields defined by this class
               (->> (map (fn [param-ld field-st]
                           (-> (.aload xb 0)
                               (ld-insn param-ld)
                               (st-insn field-st false)))
                         (drop super-argn param-lds) field-sts)
                    (doall))
+              ;; invoke super() to initialize rest of instance
+              (.aload xb 0)
+              (doseq [param-ld (take super-argn param-lds)]
+                (ld-insn xb param-ld))
+              (invoke xb super-mhd)
               (.return_ xb))]
     (.withMethodBody cb ConstantDescs/INIT_NAME
                      (parameter-mtd rt/void [] param-lds) flags xbh)))
