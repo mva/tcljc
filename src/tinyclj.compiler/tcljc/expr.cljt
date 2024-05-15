@@ -401,8 +401,6 @@
   (invoke-dynamic flags tp fn+argv rt/bsm-invoke-fn []))
 
 
-;;; `m` either satisfies `signature-polymorphic?` or is identical to
-;;; `method-clone`.
 (deftype InvokePoly [^:pass-to-super-constructor ^long flags
                      ^:pass-to-super-constructor ^Class type
                      ^:pass-to-super-constructor ^IPersistentVector argv

@@ -142,20 +142,14 @@
    (let [args (adapt/args form args adapt/array-to-identity)]
      (x/array-length (aget args 0)))))
 
-(def ^:private array-copy-of-form
+(def ^:private array-clone-form
   (^FnPrimitiveFn fn [form args x-env compile-io]
    (let [a (adapt/arg form args adapt/array-to-identity)
-         atp (x/type a)
-         param-tp (if (jb/reference? (.getComponentType atp))
-                    jb/ObjectArray
-                    atp)
-         param-cd (rt/describe-class param-tp)
-         mtd (MethodTypeDesc/of param-cd param-cd rt/int)
-         mhd (MethodHandleDesc/ofMethod rt/mhk-static
-                                        (rt/describe-class java.util.Arrays)
-                                        "copyOf" mtd)]
-     (-> (x/invoke-xref x-env param-tp
-                        [a (x/array-length (x/dup atp))] mhd)
+         atp (x/type a)]
+     ;; note: cannot construct DMHD with array type owner, so use the
+     ;; invoke-poly path to avoid this problem
+     (-> (x/invoke-poly x-env Object [a] nil rt/mhk-virtual
+                        (rt/cd-of atp) "clone" false)
          (xf/checkcast atp)))))
 
 (def ^:private xaload-form
@@ -252,7 +246,7 @@
         (put-prim 'alength alength-form)
         (put-prim 'xaload xaload-form)
         (put-prim 'xastore xastore-form)
-        (put-prim 'array-copy-of array-copy-of-form)
+        (put-prim 'array-clone array-clone-form)
 
         ;; misc
         (put-prim 'list compiler/list-primitive)

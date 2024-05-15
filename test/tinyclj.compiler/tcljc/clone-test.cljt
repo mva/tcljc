@@ -12,18 +12,15 @@
 (deftest clone-ints-test
   (is (= '[["LOCAL 0: int[] x"]
            (ALOAD_0)
-           (DUP)
-           (ARRAYLENGTH)
-           (INVOKESTATIC Arrays "copyOf" "([II)[I")
+           (INVOKEVIRTUAL "int[]" "clone" "()Ljava/lang/Object;")
+           (CHECKCAST "int[]")
            (ARETURN)]
          (asm-expr [^int/1 x] (aclone x)))))
 
 (deftest clone-strings-test
   (is (= '[["LOCAL 0: String[] x"]
            (ALOAD_0)
-           (DUP)
-           (ARRAYLENGTH)
-           (INVOKESTATIC Arrays "copyOf" "([Ljava/lang/Object;I)[Ljava/lang/Object;")
+           (INVOKEVIRTUAL "String[]" "clone" "()Ljava/lang/Object;")
            (CHECKCAST "String[]")
            (ARETURN)]
          (asm-expr [^String/1 x] (aclone x)))))
@@ -31,9 +28,7 @@
 (deftest clone-multi-test
   (is (= '[["LOCAL 0: int[][] x"]
            (ALOAD_0)
-           (DUP)
-           (ARRAYLENGTH)
-           (INVOKESTATIC Arrays "copyOf" "([Ljava/lang/Object;I)[Ljava/lang/Object;")
+           (INVOKEVIRTUAL "int[][]" "clone" "()Ljava/lang/Object;")
            (CHECKCAST "int[][]")
            (ARETURN)]
          (asm-expr [^int/2 x] (aclone x)))))
@@ -41,9 +36,8 @@
 (deftest clone-then-toString-test
   (is (= '[["LOCAL 0: int[] x"]
            (ALOAD_0)
-           (DUP)
-           (ARRAYLENGTH)
-           (INVOKESTATIC Arrays "copyOf" "([II)[I")
+           (INVOKEVIRTUAL "int[]" "clone" "()Ljava/lang/Object;")
+           (CHECKCAST "int[]")
            (INVOKEVIRTUAL Object "toString" "()Ljava/lang/String;")
            (ARETURN)]
          (asm-expr [^int/1 x] (.toString (aclone x))))))

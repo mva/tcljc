@@ -3852,7 +3852,7 @@
   types."
   {:inline (fn [a] `(. clojure.lang.RT (aclone ~a)))
    :added "1.0"}
-  [array] `(tinyclj.lang.primitive/array-copy-of ~array))
+  [array] `(tinyclj.lang.primitive/array-clone ~array))
 
 (defmacro aget
   "Returns the value at the index/indices. Works on Java arrays of all

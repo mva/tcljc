@@ -217,6 +217,7 @@
 (def mtd-object-object (mtd Object [Object]))
 (def mtd-object-object-object (mtd Object [Object Object]))
 (def mtd-map-object (mtd map [Object]))
+(def mtd-Object-void (mtd Object []))
 (def mtd-String-void (mtd String []))
 
 ;;; used for coll-literal implementation (e.g. as part of compile-quote):
