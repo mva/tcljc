@@ -61,7 +61,8 @@
   #_(.printStackTrace t)
   (-> (if (instance? ExceptionInfo t)
         ^ExceptionInfo t
-        (ex-info "unhandled exception" {} t))
+        (do (.printStackTrace t)
+            (ex-info "unhandled exception" {} t)))
       (update-ex-data assoc :emitter/namespaces dep-map)))
 
 ;;; ------------------------------------------------------------------------

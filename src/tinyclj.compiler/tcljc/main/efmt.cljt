@@ -161,7 +161,9 @@
       (if (and (instance? IllegalArgumentException t)
                (some? (ex-message t))
                (not= (ex-message t) ""))
-        (println (fit-string "cause:" (ex-message t))) ;expansion of let etc.
+        ;; expansion of let etc.
+        (println (fit-string "cause:" (str (.getName (class t)) ": "
+                                           (ex-message t))))
         (.printStackTrace t)))
     
     (when-some [owner ^Class (:invoke/owner data)]
