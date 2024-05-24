@@ -205,15 +205,15 @@
             align))
         (wrong-member [^String member-label ^Class owner ^String nm ^ArgSig as
                        matches]
-          (letfn [(invoke-ex-data []
+          (letfn [(invoke-wr-data []
                     {:invoke/name nm
                      :invoke/owner owner
                      :invoke/arg-types (.atypes as)})]
             (if (some? (seq matches))
               (-> (str "multiple " member-label "s matching ")
-                  (wrong/unresolved-interop nm owner (invoke-ex-data)))
+                  (wrong/unresolved-interop nm owner (invoke-wr-data)))
               (-> (str "no " member-label " matching ")
-                  (wrong/unresolved-interop nm owner (invoke-ex-data))))))
+                  (wrong/unresolved-interop nm owner (invoke-wr-data))))))
         (wrong-resolve [^int opts ^Class owner ^String nm ^ArgSig as matches]
           (when-not (and (bit-test opts resolve/flag-no-candidate-returns-nil)
                          (nil? (seq matches)))

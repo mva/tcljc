@@ -13,7 +13,7 @@
             [tcljc.bootstrap :refer [asm-expr]]
             [tinyclj.alpha.ptest :refer :all])
   (:import (tcljc.expr Expr InvokeXref InvokePoly)
-           (clojure.lang ExceptionInfo)
+           (tcljc.wrong WrongInfo)
            (java.lang.constant DirectMethodHandleDesc)))
 
 (letfn [(fake-argv [atypes]
@@ -76,9 +76,9 @@
   ;; Math/log takes a double and requires implicit conversion from int
   (is (= '(INVOKE-XREF STATIC "Math" "log" "(D)D" :owner-is-class)
          (dot-static java.lang.Math "log" jb/int)))
-  (is (thrown-with-msg? ExceptionInfo #"no static method matching"
+  (is (thrown-with-msg? WrongInfo #"no static method matching"
                         (dot-static java.lang.Math "log" jb/boolean)))
-  (is (thrown-with-msg? ExceptionInfo #"no static method matching"
+  (is (thrown-with-msg? WrongInfo #"no static method matching"
                         (dot-static java.lang.Math "log" jb/char)))
   
   ;; Math/max has four paired overloads
@@ -129,7 +129,7 @@
   ;; `withInterfaceSymbols` with an `Object` argument is ambiguous in
   ;; Clojure (but not in Java!), and resolved to a single method with
   ;; `List`, `ClassDesc`, or an empty argument list
-  (is (thrown-with-msg? ExceptionInfo #"multiple virtual methods match"
+  (is (thrown-with-msg? WrongInfo #"multiple virtual methods match"
                         (dot-virtual java.lang.classfile.ClassBuilder
                                      "withInterfaceSymbols" Object)))
   (is (= '(INVOKE-XREF INTERFACE_VIRTUAL "ClassBuilder" "withInterfaceSymbols"
@@ -201,12 +201,12 @@
 ;;; mismatch similar to incompatible types.
 (deftest nil-argument-to-primitive-parameter-test
   ;; single candidate: argument is of type int
-  (is (thrown-with-msg? ExceptionInfo #"no static method matching"
+  (is (thrown-with-msg? WrongInfo #"no static method matching"
                         (invoke/dot-member x/flags-no-ln java.lang.Integer
                                            "bitCount" [x/expr-nil-object]
                                            resolve/opts-static)))
   ;; overloaded: argument is either int, long, float, or double
-  (is (thrown-with-msg? ExceptionInfo #"no static method matching"
+  (is (thrown-with-msg? WrongInfo #"no static method matching"
                         (invoke/dot-member x/flags-no-ln java.lang.Math
                                            "abs" [x/expr-nil-object]
                                            resolve/opts-static))))
@@ -220,5 +220,5 @@
 ;;; Dot form translation is unchanged, but the interpretation of
 ;;; `Classname/member` is adjusted accordingly.
 (deftest invoke-static-field-test
-  (is (thrown-with-msg? ExceptionInfo #"does not implement `IFn`"
+  (is (thrown-with-msg? WrongInfo #"does not implement `IFn`"
                         (asm-expr (System/out)))))

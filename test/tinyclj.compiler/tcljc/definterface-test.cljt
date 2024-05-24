@@ -162,7 +162,7 @@
                    (succ ^IForward [^IForward a]))]))))
 
 (deftest definterface-inside-function
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo
+  (is (thrown-with-msg? tcljc.wrong.WrongInfo
                         #"cannot .*definterface\*.* in this position"
                         (nmsp '[(ns pkg.ns0)
                                 (def f (fn* f ^boolean []

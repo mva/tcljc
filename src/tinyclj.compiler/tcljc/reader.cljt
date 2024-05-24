@@ -16,8 +16,7 @@
    [tinyclj.string :as str])
   (:import
    (tcljc.context Ctx)
-   (clojure.lang Symbol Keyword IPersistentMap IPersistentSet ISeq IMeta IObj
-                 ExceptionInfo)
+   (clojure.lang Symbol Keyword IPersistentMap IPersistentSet ISeq IMeta IObj)
    (java.util ArrayList LinkedList)
    (java.util.regex Matcher)))
 
@@ -348,14 +347,14 @@
                  ^:unsynchronized-mutable ^int discard-level]
   tcljc.parser.FormBuilder
   (update-pos [_ ex pos]
-    (if (contains? (ex-data ex) :reader/line)
+    (if (contains? (wrong/wr-data ex) :reader/line)
       ex
       (loop [line-num 1, i 0]
         (let [j (.indexOf cs "\n" i)]
           (if (or (neg? j) (>= j pos))
             (-> ex
-                (wrong/update-ex-data assoc :reader/line (object line-num))
-                (wrong/update-ex-data assoc :reader/column (object (- pos i))))
+                (wrong/update-wr-data assoc :reader/line (object line-num))
+                (wrong/update-wr-data assoc :reader/column (object (- pos i))))
             (recur (inc line-num) (inc j)))))))
   
   (number [this end]

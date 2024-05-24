@@ -14,9 +14,10 @@
             tcljc.main.tclj0
             [tinyclj.string :as str]
             [tinyclj.alpha.ptest :refer :all])
-  (:import (tcljc.context Ctx)
+  (:import (tcljc.wrong WrongInfo)
+           (tcljc.context Ctx)
            (tcljc.reader Reader)
-           (clojure.lang IPersistentMap ExceptionInfo)))
+           (clojure.lang IPersistentMap)))
 
 (deftype SeqReader [^:unsynchronized-mutable ^clojure.lang.ISeq xs]
   tcljc.io.Reader
@@ -76,7 +77,7 @@
 
 
 (deftest unreadable-test
-  (is (thrown-with-msg? ExceptionInfo #"unreadable form"
+  (is (thrown-with-msg? WrongInfo #"unreadable form"
                         (read1 "#<"))))
 
 (deftest discard-test
@@ -154,13 +155,13 @@
   (is (.equals (Float/valueOf "123.0") (read1 "123f"))))
 
 (deftest number-error-test
-  (is (thrown-with-msg? ExceptionInfo #"invalid integer number: 0128"
+  (is (thrown-with-msg? WrongInfo #"invalid integer number: 0128"
                         (read1 "0128")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid number: 1e"
+  (is (thrown-with-msg? WrongInfo #"invalid number: 1e"
                         (read1 "1e")))
-  (is (thrown-with-msg? ExceptionInfo #"number format error: Radix out of range"
+  (is (thrown-with-msg? WrongInfo #"number format error: Radix out of range"
                         (read1 "1r0")))
-  (is (thrown-with-msg? ExceptionInfo #"number format error: Radix out of range"
+  (is (thrown-with-msg? WrongInfo #"number format error: Radix out of range"
                         (read1 "37r0"))))
 
 (deftest symbol-value-test
@@ -185,7 +186,7 @@
     (is (= [:known-namespace/bar]
            (read-all "::known-namespace/bar" ctx)))
 
-    (is (thrown-with-msg? ExceptionInfo #"invalid token: ::foo/bar"
+    (is (thrown-with-msg? WrongInfo #"invalid token: ::foo/bar"
                           (read1 "::foo/bar")))))
 
 (deftest symbolic-values-test
@@ -197,7 +198,7 @@
   (is (= (object Double/NEGATIVE_INFINITY) (read1 "##-Inf")))
   (is (.isNaN ^Double (read1 "##NaN")))
 
-  (is (thrown-with-msg? ExceptionInfo #"unknown symbolic value: ##nan"
+  (is (thrown-with-msg? WrongInfo #"unknown symbolic value: ##nan"
                         (read1 "##nan"))))
 
 (deftest character-value-test
@@ -221,62 +222,62 @@
     (is (= 0xffff (readc "\\uffff")))))
 
 (deftest character-error-test
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\u\+0009"
                         (read1 "\\u+0009")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\o\+40"
                         (read1 "\\o+40")))
   
   ;; from test/clojure/test_clojure/reader.cljc
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"unsupported character: \\"
                         (read1 "\\")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"unsupported character: \\00"
                         (read1 "\\00")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"unsupported character: \\0009"
                         (read1 "\\0009")))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"number format error: Error at index 2 in: \"378\""
                         (read1 "\\o378")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"octal escape sequence must be in range \[0, 377\]"
                         (read1 "\\o400")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\o800"
                         (read1 "\\o800")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\oand"
                         (read1 "\\oand")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid octal escape sequence length: \\o0470"
                         (read1 "\\o0470")))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\u0"
                         (read1 "\\u0")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\ug"
                         (read1 "\\ug")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\u000"
                         (read1 "\\u000")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid surrogate character: \\ud800"
                         (read1 "\\ud800")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid surrogate character: \\udfff"
                         (read1 "\\udfff")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\u004"
                         (read1 "\\u004")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid character code: \\u00041"
                         (read1 "\\u00041")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"number format error: Error at index 3 in: \"004g\""
                         (read1 "\\u004g"))))
 
@@ -315,29 +316,29 @@
 (deftest string-error-test
   ;; from test/clojure/test_clojure/reader.cljc
   
-  (is (thrown-with-msg? ExceptionInfo #"unterminated string"
+  (is (thrown-with-msg? WrongInfo #"unterminated string"
                         (reads "\\")))
-  (is (thrown-with-msg? ExceptionInfo #"unsupported escape character: \\o"
+  (is (thrown-with-msg? WrongInfo #"unsupported escape character: \\o"
                         (reads "\\o")))
 
-  (is (thrown-with-msg? ExceptionInfo #"octal escape sequence must be in range \[0, 377\]"
+  (is (thrown-with-msg? WrongInfo #"octal escape sequence must be in range \[0, 377\]"
                         (reads "\\400")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\8"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\8"
                         (reads "\\8")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\800"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\800"
                         (reads "\\8000")))
 
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\u"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\u"
                         (reads "\\u")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\ug"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\ug"
                         (reads "\\ug")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\ug000"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\ug000"
                         (reads "\\ug000")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\u0"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\u0"
                         (reads "\\u0")))
-  (is (thrown-with-msg? ExceptionInfo #"invalid character code: \\u004"
+  (is (thrown-with-msg? WrongInfo #"invalid character code: \\u004"
                         (reads "\\u004")))
-  (is (thrown-with-msg? ExceptionInfo #"number format error: Error at index 3 in: \"004g\""
+  (is (thrown-with-msg? WrongInfo #"number format error: Error at index 3 in: \"004g\""
                         (reads "\\u004g"))))
 
 (defn readr [^String s]
@@ -367,11 +368,11 @@
   (is (= '#{a} (read1 "#{a}"))))
 
 (deftest collection-error-test
-  (is (thrown-with-msg? ExceptionInfo #"invalid start of token"
+  (is (thrown-with-msg? WrongInfo #"invalid start of token"
                         (read1 "{a}")))
-  (is (thrown-with-msg? ExceptionInfo #"duplicate key: a"
+  (is (thrown-with-msg? WrongInfo #"duplicate key: a"
                         (read1 "{a 1, a 2}")))
-  (is (thrown-with-msg? ExceptionInfo #"duplicate key: a"
+  (is (thrown-with-msg? WrongInfo #"duplicate key: a"
                         (read1 "#{a a}"))))
 
 
@@ -402,10 +403,10 @@
   (is (= '{:k 1, :line 1}
          (meta (read1 "^{:k 1} ' ^{:k 2, :l 2} a"))))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"metadata must be symbol, keyword, string, map, or vector"
                         (read1 "^123 a")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"metadata can only be applied to IMeta instances"
                         (read1 "^:foo nil"))))
 
@@ -552,10 +553,10 @@
          (-> (read1 "#(%& %2)")
              (deterministic-gensyms))))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"nested fn literals #\(\.\.\.\) are not allowed"
                         (read1 "#(#())")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"arg literal must be %, %& or %integer"
                         (read1 "#(%+1)"))))
 
@@ -572,11 +573,11 @@
 
   ;; all uses must agree FIXME... old tclj ignored untagged uses; why?
   (is (thrown-with-msg?
-       ExceptionInfo
+       WrongInfo
        #"conflicting type tags for arg literal: \(none\) int"
        (-> (read1 "#(+ % ^int %)") (second) (first) (meta) :tag)))
   (is (thrown-with-msg?
-       ExceptionInfo
+       WrongInfo
        #"conflicting type tags for arg literal: float int"
        (read1 "#(+ ^int % ^float %)")))
 
@@ -584,6 +585,6 @@
   (is (= 'int
          (-> (read1 "#(^int ^long/1 %)") (second) (first) (meta) :tag)))
   (is (thrown-with-msg?
-       ExceptionInfo
+       WrongInfo
        #"conflicting type tags for arg literal: int long"
        (-> (read1 "#(+ ^long % ^int ^long %)") (second) (first) (meta) :tag))))

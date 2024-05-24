@@ -8,7 +8,7 @@
 (ns tcljc.boxing-test
   (:require [tcljc.bootstrap :refer [asm-expr]]
             [tinyclj.alpha.ptest :refer :all])
-  (:import (clojure.lang ExceptionInfo)))
+  (:import (tcljc.wrong WrongInfo)))
 
 (deftest cast-int-to-reference
   (is (= '[["LOCAL 0: int x"]
@@ -29,8 +29,8 @@
          (asm-expr [^int x ^char ch] ^Integer x))))
 
 (deftest cast-primitive-to-unmatched-reference
-  (is (thrown-with-msg? ExceptionInfo #"cannot cast to"
+  (is (thrown-with-msg? WrongInfo #"cannot cast to"
                         (asm-expr [^byte x] ^Integer x)))
-  (is (thrown-with-msg? ExceptionInfo #"cannot cast to"
+  (is (thrown-with-msg? WrongInfo #"cannot cast to"
                         (asm-expr [^char x] ^Integer x))))
 

@@ -13,8 +13,9 @@
    [tcljc.synquote :as sq]
    [tinyclj.alpha.ptest :refer :all])
   (:import
+   (tcljc.wrong WrongInfo)
    (tcljc.context Ctx)
-   (clojure.lang Symbol ExceptionInfo)
+   (clojure.lang Symbol)
    (java.lang.invoke MethodHandles MethodType)
    (java.util HashMap)
    (java.util.regex Pattern)))
@@ -166,7 +167,7 @@
                                 (tinyclj.core/list (quote name.space/b))))
          (rdr "`(~@[x y] a b)")))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"unquote-splicing ~@ outside of list"
                         (rdr "`~@[x y]"))))
 
@@ -189,11 +190,11 @@
   ;; LispReader source code has a similar error message that is not
   ;; commented out.
   #_
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"1:0: gensym literal outside of syntax quote `\.\.\."
                         (rdr "foo#")))
   #_
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"1:2: gensym literal outside of syntax quote `\.\.\."
                         (rdr "`~foo#"))))
 

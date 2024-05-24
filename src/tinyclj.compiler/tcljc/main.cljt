@@ -7,6 +7,7 @@
 ;; You must not remove this notice, or any other, from this software.
 (ns tcljc.main
   (:require [tcljc.config :as cfg]
+            [tcljc.wrong :as wrong]
             [tcljc.main.options :as options]
             [tcljc.main.invoke :as invoke]
             [tcljc.main.tclj0 :as tclj0]
@@ -15,9 +16,9 @@
            (java.util Optional)
            (java.util.function Consumer)))
 
-(defn print-exception-info [^clojure.lang.ExceptionInfo e]
-  (println "ExceptionInfo:" (ex-message e))
-  (run! println (sort-by key (ex-data e))))
+(defn print-exception-info [^tcljc.wrong.WrongInfo e]
+  (println "WrongInfo:" (ex-message e))
+  (run! println (sort-by key (wrong/wr-data e))))
 
 (defn -main [& args]
   (letfn [(coded-exit ^void [^boolean success]
@@ -54,7 +55,7 @@
                             (tclj0/run opts))
                         (tclj0/run opts))))
               false))
-          (catch clojure.lang.ExceptionInfo e
+          (catch tcljc.wrong.WrongInfo e
             (print-exception-info e)
             false)
           (catch Throwable t

@@ -12,8 +12,8 @@
    [tinyclj.string :as str]
    [tinyclj.alpha.ptest__term :as term])
   (:import
+   (tcljc.wrong WrongInfo)
    (tcljc.expr FnForm Arity)
-   (clojure.lang ExceptionInfo)
    (java.lang.constant ClassDesc ConstantDescs)
    (java.lang.reflect Method Constructor Executable Field Member Modifier)
    (java.util.regex Pattern)))
@@ -149,9 +149,9 @@
     (print-sig (String/format "%4d" (x/at-n at)) ptypes
                (some? (x/at-extern-vararg-type at)) (alength arg-types))))
 
-(defn print-compiler-emap [^ExceptionInfo e]
+(defn print-compiler-emap [^WrongInfo e]
   (let [msg (ex-message e)
-        data (ex-data e)]
+        data (wrong/wr-data e)]
     (println)
     (println (fit-string (term/error "###") msg))
     (println (term/error "@@@")
@@ -197,7 +197,7 @@
                                        :invoke/arg-types :invoke/fn-form))]
       (println k v))))
 
-(defn print-emap [^ExceptionInfo e]
+(defn print-emap [^WrongInfo e]
   (try
     (print-compiler-emap e)
     (catch Throwable t*

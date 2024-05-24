@@ -69,7 +69,7 @@
 ;;; any namespace (maps string -> Namespace).
 ;;; 
 ;;; On success, returns map String -> Namespace of all namespaces.
-;;; Any compilation error causes an ExceptionInfo exception whose
+;;; Any compilation error causes an WrongInfo exception whose
 ;;; entry :emitter/namespaces is a dependency map.
 
 (defn multi-threaded ^NmspBuilder [^BuildIO env ^IPersistentMap builtin-nmsp

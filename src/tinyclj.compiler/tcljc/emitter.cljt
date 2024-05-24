@@ -32,8 +32,7 @@
    (tcljc.emitter.prepare TopLevelForm)
    (tcljc.context Ctx)
    (tcljc.expr Expr Binding BindingRef FnForm)
-   (clojure.lang ISeq IPersistentMap IPersistentVector IPersistentSet
-                 ExceptionInfo)
+   (clojure.lang ISeq IPersistentMap IPersistentVector IPersistentSet)
    (java.lang.classfile ClassFile ClassBuilder CodeBuilder TypeKind)
    (java.lang.constant ClassDesc MethodTypeDesc ConstantDescs)
    (java.util HashMap HashSet ArrayDeque)

@@ -10,7 +10,7 @@
    [tcljc.config :as cfg]
    [tinyclj.string :as str])
   (:import
-   (clojure.lang Keyword Symbol ISeq IPersistentVector #_ExceptionInfo)
+   (clojure.lang Keyword Symbol ISeq IPersistentVector)
    (java.nio.file Path Files)))
 
 (def sourcev-if-unset (mapv cfg/path-of ["src" "resources" "test"]))

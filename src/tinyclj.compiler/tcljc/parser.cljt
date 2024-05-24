@@ -1,6 +1,7 @@
 (ns tcljc.parser
   (:require [tcljc.wrong :as wrong])
-  (:import (clojure.lang Symbol ExceptionInfo)))
+  (:import (tcljc.wrong WrongInfo)
+           (clojure.lang Symbol)))
 
 ;;; The parser performs *very* coarse grained and lossless parsing of
 ;;; a source file.  Input scenarios are reading largish program texts
@@ -9,7 +10,7 @@
 
 (definterface FormBuilder
   ;; error support
-  (update-pos ^ExceptionInfo [^ExceptionInfo ex ^int pos])
+  (update-pos ^WrongInfo [^WrongInfo ex ^int pos])
   
   ;; atoms: whitespace, number/token, part of string; text and ws can
   ;; have at most one newline just before `end`
@@ -210,5 +211,5 @@
 (defmacro with-error-pos [^Symbol fb ^Symbol pos & body]
   `(try
      ~@body
-     (catch ExceptionInfo ex#
+     (catch WrongInfo ex#
        (throw (.update-pos ~fb ex# ~pos)))))

@@ -1116,7 +1116,7 @@
                    :implements [pkg.ns0.B clojure.lang.IType])]))))
 
 (deftest deftype-inside-function
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo
+  (is (thrown-with-msg? tcljc.wrong.WrongInfo
                         #"cannot .*deftype\*.* in this position"
                         (nmsp '[(ns pkg.ns0)
                                 (def f (fn* f ^boolean []

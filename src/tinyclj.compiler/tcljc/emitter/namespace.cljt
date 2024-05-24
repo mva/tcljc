@@ -23,7 +23,7 @@
    (tcljc.context Ctx)
    (tcljc.expr BindingRef)
    (tcljc.io NmspIO)
-   (clojure.lang Symbol ISeq IPersistentMap IPersistentSet ExceptionInfo)
+   (clojure.lang Symbol ISeq IPersistentMap IPersistentSet)
    (java.lang.invoke MethodHandles$Lookup)
    (java.util HashSet)
    (java.util.concurrent Future TimeoutException)))
@@ -256,7 +256,7 @@
                     
                     :else (do (compiler/top-level-form form (.ctx nmsp))
                               (recur nmsp))))))
-            (catch ExceptionInfo e
+            (catch tcljc.wrong.WrongInfo e
               (throw (.assoc-source-file (.compile-io file-nmsp-io) e)))))]
   
   (defn compile-thread [^Namespace nmsp ^Ctx ctx]

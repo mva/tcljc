@@ -27,7 +27,7 @@
   (:import
    (tcljc.io BuildFiles BuildIO NmspIO NmspBuilder)
    (tcljc.expr MacroRef FnMacroFn)
-   (clojure.lang Symbol IPersistentMap ExceptionInfo)
+   (clojure.lang Symbol IPersistentMap)
    (java.lang.invoke MethodHandle MethodType)
    (java.lang.reflect Method)
    (java.nio.file Path)
@@ -402,7 +402,7 @@
     (meta &form)))
 
 (defmacro is-error [form exp-msg]
-  (with-meta `(ptest/is (ptest/thrown-with-msg? ExceptionInfo ~exp-msg
+  (with-meta `(ptest/is (ptest/thrown-with-msg? tcljc.wrong.WrongInfo ~exp-msg
                                                 (asm-expr ~form)))
     (meta &form)))
 

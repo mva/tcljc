@@ -8,7 +8,7 @@
 (ns tcljc.fn-member-test
   (:require [tcljc.bootstrap :refer [asm-expr str-expr nmsp]]
             [tinyclj.alpha.ptest :refer :all])
-  (:import (clojure.lang ExceptionInfo)))
+  (:import (tcljc.wrong WrongInfo)))
 
 ;;; Note: Tests using `^[...]` syntax must use `str-expr` instead of
 ;;; `asm-expr` as long the bootstrap compiler tclj-in-tclj does not
@@ -39,7 +39,7 @@
     (is (= exp (asm-expr ^{:param-tags [double]} Math/cos)))
     (is (= exp (str-expr "^[double] Math/cos"))))
 
-  (is (thrown-with-msg? ExceptionInfo #"multiple methods matching"
+  (is (thrown-with-msg? WrongInfo #"multiple methods matching"
                         (asm-expr Math/floorMod)))
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                     [[STATIC Math "floorMod" "(JJ)J"]]])
@@ -50,25 +50,25 @@
     (is (= exp (str-expr "^[_ long] Math/floorMod")))))
 
 (deftest method-value-errors-test
-  (is (thrown-with-msg? ExceptionInfo #"multiple methods matching"
+  (is (thrown-with-msg? WrongInfo #"multiple methods matching"
                         (asm-expr Math/floorMod)))
-  (is (thrown-with-msg? ExceptionInfo #"multiple methods matching"
+  (is (thrown-with-msg? WrongInfo #"multiple methods matching"
                         (asm-expr ^{:param-tags [_ _]} Math/floorMod)))
-  (is (thrown-with-msg? ExceptionInfo #"multiple methods matching"
+  (is (thrown-with-msg? WrongInfo #"multiple methods matching"
                         (asm-expr ^{:param-tags [long _]} Math/floorMod)))
 
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr ^{:param-tags [_]} Math/floorMod)))
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr ^{:param-tags [_ _ _]} Math/floorMod)))
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr ^{:param-tags [float _]} Math/floorMod)))
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr ^{:param-tags [float float]} Math/floorMod))))
 
 (deftest constructor-value-errors-test
   ;; interface has no constructor
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr Runnable/new))))
 
 (deftest value-of-Object-constructor-test
@@ -80,7 +80,7 @@
     (is (= exp (str-expr "^[] Object/new")))))
 
 (deftest value-of-BigInteger-constructor-test
-  (is (thrown-with-msg? ExceptionInfo #"multiple constructors matching"
+  (is (thrown-with-msg? WrongInfo #"multiple constructors matching"
                         (asm-expr java.math.BigInteger/new)))
 
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
@@ -98,7 +98,7 @@
     (is (= exp (str-expr "^[String int] java.math.BigInteger/new")))))
 
 (deftest static-varargs-method-test
-  (is (thrown-with-msg? ExceptionInfo #"multiple methods matching"
+  (is (thrown-with-msg? WrongInfo #"multiple methods matching"
                         (asm-expr String/format)))
   
   (let [exp '[(LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
@@ -203,17 +203,17 @@
          (asm-expr (^{:param-tags [String]} BigInteger/new "123")))))
 
 (deftest no-available-candidate-test
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr [^byte b]
                                   (Integer/toUnsignedInt b))))
-  (is (thrown-with-msg? ExceptionInfo #"no virtual member matching"
+  (is (thrown-with-msg? WrongInfo #"no virtual member matching"
                         (asm-expr (System/.out 123))))
   
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr System/no_such_field)))
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr System/-out)))
-  (is (thrown-with-msg? ExceptionInfo #"undefined symbol"
+  (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr (System/-out)))))
 
 (deftest invoked-virtual-method-owner-test

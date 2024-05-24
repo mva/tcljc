@@ -18,7 +18,7 @@
    [tcljc.main.tclj0 :as tclj0])
   (:import
    (tcljc.main.options Options)
-   (clojure.lang IPersistentMap ExceptionInfo)
+   (clojure.lang IPersistentMap)
    (java.util Optional)
    (java.util.function Consumer)))
 
@@ -52,7 +52,7 @@
 (defn build-pass ^IPersistentMap [^Options opts ^Consumer on-completion
                                   ^IPersistentMap prior-completed-map]
   (letfn [(report-success ^IPersistentMap [^IPersistentMap nmsp-map]
-            ;; returns `dep-map` or throws an ExceptionInfo with
+            ;; returns `dep-map` or throws an WrongInfo with
             ;; embedded `dep-map`
             (let [dep-map (builder/dependency-map ^java.util.Map nmsp-map)]
               (try
@@ -67,10 +67,10 @@
               (-> (tclj0/build-all opts true)
                   (time)
                   (report-success))
-              (catch ExceptionInfo e
+              (catch tcljc.wrong.WrongInfo e
                 (report-failure)
                 (efmt/print-emap e)
-                (:emitter/namespaces (ex-data e)))
+                (:emitter/namespaces (wrong/wr-data e)))
               (catch Throwable t
                 (report-failure)
                 (throw t))

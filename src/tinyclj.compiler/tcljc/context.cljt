@@ -17,7 +17,7 @@
   (:import
    (tcljc.expr BindingRef FnForm ArityCode)
    (tcljc.io CompileIO)
-   (clojure.lang Symbol Keyword IPersistentVector IPersistentMap ExceptionInfo)
+   (clojure.lang Symbol Keyword IPersistentVector IPersistentMap)
    (java.lang.constant ClassDesc)
    (java.lang.invoke MethodHandles$Lookup)
    (java.util.concurrent Future ArrayBlockingQueue ExecutorService)))

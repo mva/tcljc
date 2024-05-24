@@ -7,6 +7,7 @@
 ;; You must not remove this notice, or any other, from this software.
 (ns tcljc.synquote
   (:require [tcljc.config :as cfg]
+            [tcljc.wrong :as wrong]
             [tcljc.expr :as x]
             [tcljc.context :as ctx]
             [tinyclj.string :as str])
@@ -93,7 +94,7 @@
 (defn encode [form ^Ctx ctx]
   (letfn
       [(wrong [^String msg]
-         (throw (ex-info msg {}))) ;no line/column info available here
+         (throw (wrong/wr-info msg {}))) ;no line/column info available here
        (q [form]
          (list cfg/sym-quote form))
             

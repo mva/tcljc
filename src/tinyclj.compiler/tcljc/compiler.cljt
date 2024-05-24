@@ -27,6 +27,7 @@
    [tcljc.compiler.invoke :as invoke]
    [tinyclj.string :as str])
   (:import
+   (tcljc.wrong WrongInfo)
    (tcljc.context Ctx)
    (tcljc.classfile ClassDef)
    (tcljc.expr Expr InvokeXref Const Branch Guard TryHandler
@@ -34,8 +35,7 @@
                FnForm Arity ArityCode FnPatch
                PrimitiveFnRef FnPrimitiveFn FnMacroFn
                DeftypeDef MethodDef IAdaptPath)
-   (clojure.lang Symbol Keyword Var ISeq IPersistentVector IPersistentMap IMeta
-                 ExceptionInfo)
+   (clojure.lang Symbol Keyword Var ISeq IPersistentVector IPersistentMap IMeta)
    (java.lang.classfile ClassFile Opcode)
    (java.lang.constant ConstantDesc ClassDesc DirectMethodHandleDesc
                        ConstantDescs)
@@ -134,7 +134,7 @@
 (defn wrong-unresolved-nmsp ^Expr [^String ns-part ^Symbol sym]
   (wrong-unresolved (symbol ns-part "...")))
 
-;;; If body raises an ExceptionInfo, then see if its `form` provides
+;;; If body raises an WrongInfo, then see if its `form` provides
 ;;; the best line number approximation of the error before re-raising
 ;;; it.  Primary use is around `compile-list` and `top-level-list`,
 ;;; but it should also be done for any syntactic list that the parser
@@ -149,15 +149,15 @@
        (catch NoClassDefFoundError e#
          (wrong/rethrow-with-line-number (wrong/no-class-def-found e#)
                                          (x/x-ln ~x-env)))
-       (catch clojure.lang.ExceptionInfo e#
+       (catch WrongInfo e#
          (wrong/rethrow-with-line-number e# (x/x-ln ~x-env))))))
 
 
-(defn- assoc-fn-form ^ExceptionInfo [^ExceptionInfo e fn-form [op & args]]
-  (let [data (-> (ex-data e)
+(defn- assoc-fn-form ^WrongInfo [^WrongInfo e fn-form [op & args]]
+  (let [data (-> (wrong/wr-data e)
                  (assoc :invoke/fn-form fn-form)
                  (assoc :invoke/arg-types (into-array Class (map x/type args))))]
-    (ex-info (ex-message e) data (ex-cause e))))
+    (wrong/wr-info (ex-message e) data (ex-cause e))))
 (defn- wrong-no-arity [^FnForm fn-form [^Expr op & args]]
   (let [nm (when (instance? BindingRef op)
              (wrong/q (.simple-nm ^BindingRef op)))]
@@ -1175,7 +1175,7 @@
                             (adapt-args op+argv at (x/at-n at) vararg-tp)
                             (adapt-args op+argv at Integer/MAX_VALUE jb/Object))]
                  (x/invoke-arity x-env rt argv fn-form (.at-idx at)))))
-           (catch clojure.lang.ExceptionInfo e
+           (catch WrongInfo e
              (throw (assoc-fn-form e fn-form op+argv))
              nil)))
        (call-fn-expr ^Expr [^Expr op-x form]

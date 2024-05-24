@@ -731,7 +731,7 @@
                       123)]))))
 
 (deftest pass-double-to-float-test
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo
+  (is (thrown-with-msg? tcljc.wrong.WrongInfo
                         #"cannot assign to .*float.* \(got: double\)"
                         (nmsp '[(ns pkg.ns0)
                                 ((fn* f [^float x] nil) 0.0)]))))

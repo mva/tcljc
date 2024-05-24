@@ -63,7 +63,7 @@
 (defn- fixup-method-sig ^Arity [^Arity at ^Class etp]
   (let [nm (.method-name at)
         n (x/at-n at)]
-    (letfn [(invoke-ex-data []
+    (letfn [(invoke-wr-data []
               {:invoke/name nm
                :invoke/owner etp
                :invoke/paramter-count n})]
@@ -71,9 +71,9 @@
         (if (nil? (next ms))
           (method-as-arity (first ms) at)
           (-> (str "multiple virtual " n "-parameter methods matching ")
-              (wrong/unresolved-interop nm nil (invoke-ex-data))))
+              (wrong/unresolved-interop nm nil (invoke-wr-data))))
         (-> (str "no virtual " n "-parameter method matching ")
-            (wrong/unresolved-interop nm nil (invoke-ex-data)))))))
+            (wrong/unresolved-interop nm nil (invoke-wr-data)))))))
 
 (defn- check-method-match ^Arity [^Arity at ^Class etp]
   (let [nm (.method-name at)

@@ -7,63 +7,80 @@
 ;; You must not remove this notice, or any other, from this software.
 (ns tcljc.wrong
   (:require [tcljc.config :as cfg]
-            [tcljc.javabase :as jb]
             [tinyclj.alpha.ptest__term :as term])
-  (:import (clojure.lang Symbol ExceptionInfo IPersistentMap)
-           (java.lang.invoke TypeDescriptor$OfField)
-           (java.nio.file Path)))
+  (:import (clojure.lang Symbol IPersistentMap)))
 
-(defn update-ex-data ^ExceptionInfo [^ExceptionInfo ex f & args]
-  (let [ex* (ex-info (ex-message ex) (apply f (ex-data ex) args) (ex-cause ex))]
+;;; Compilation errors raise an exception of type WrongInfo.  It
+;;; mirrors ExceptionInfo, but does not implement IExceptionInfo.  The
+;;; compiler turns such an exception into a readable error message,
+;;; without confronting the user with its long and confusing stack
+;;; trace.
+(deftype WrongInfo [^:pass-to-super-constructor ^String message
+                    ^:pass-to-super-constructor ^Throwable cause
+                    ^IPersistentMap data]
+  RuntimeException
+  (toString [this]
+    (str "tcljc.wrong.WrongInfo: " (.getMessage this) " " (.toString data))))
+
+(defn wr-info
+  (^WrongInfo [^String msg ^IPersistentMap map]
+   (wr-info msg map nil))
+  (^WrongInfo [^String msg ^IPersistentMap map ^Throwable cause]
+   (WrongInfo. msg cause (or map clojure.lang.PersistentArrayMap/EMPTY))))
+
+(defn wr-data ^IPersistentMap [ex]
+  (when (instance? WrongInfo ex)
+    (.data ^WrongInfo ex)))
+
+;;; Note: core's `ex-message` and `ex-cause` work on any Throwable, so
+;;; there is no need to duplicate the functions here.
+
+;;; ------------------------------------------------------------------------
+
+(defn update-wr-data ^WrongInfo [^WrongInfo ex f & args]
+  (let [ex* (wr-info (ex-message ex) (apply f (wr-data ex) args) (ex-cause ex))]
     (when-some [t (.getStackTrace ex)]
       (.setStackTrace ex* t))
     ex*))
 
-;;; The compiler reports errors by throwing an ExceptionInfo instance.
+;;; The compiler reports errors by throwing an WrongInfo instance.
 ;;; Its data map encodes information about the context of the error,
 ;;; while the exception's message is a free form error message.
 ;;;
 ;;; If it exists, then :form/line-number is the line number of the
 ;;; innermost list form "around" the point of error.
 ;;;
-;;; If an `ExceptionInfo` is decorated with a ex-cause value, then it
+;;; If an `WrongInfo` is decorated with a ex-cause value, then it
 ;;; is assumed that this Throwable originates outside of the control
 ;;; of the compiler (e.g. during macro expansion).
-(defn push-line-number ^ExceptionInfo [^ExceptionInfo ex ^int ln]
+(defn push-line-number ^WrongInfo [^WrongInfo ex ^int ln]
   (cond-> ex
     (and (not= ln cfg/no-line-number)
-         (not (contains? (ex-data ex) :form/line-number)))
-    (update-ex-data assoc :form/line-number (object ln))))
+         (not (contains? (wr-data ex) :form/line-number)))
+    (update-wr-data assoc :form/line-number (object ln))))
 
-(defn rethrow-with-line-number ^void [^ExceptionInfo e ^int ln]
+(defn rethrow-with-line-number ^void [^WrongInfo e ^int ln]
   (throw (push-line-number e ln)))
 
-(defn mk-e
-  (^ExceptionInfo [msg]
-   (mk-e msg {}))
-  (^ExceptionInfo [msg data]
-   #_(prn :error msg data)
-   #_(.printStackTrace (Throwable.))
-   (ex-info msg data)))
-(defn- mk-e-line-number ^ExceptionInfo [msg form]
-  (push-line-number (mk-e msg) (cfg/line-number form)))
+(defn wr-info-line-number ^WrongInfo [msg form]
+  (push-line-number (wr-info msg) (cfg/line-number form)))
 
 ;;; Only assoc `k` to the exception's data if this key is not defined
 ;;; yet.  With exceptions decorated from the most to the least
 ;;; specific context, this is used to preserve the most specific
 ;;; information available.
-(defn assoc-if-new ^ExceptionInfo [^ExceptionInfo e k v]
+(defn assoc-if-new ^WrongInfo [^WrongInfo e k v]
   (cond-> e
-    (not (contains? (ex-data e) k))
-    (update-ex-data assoc k v)))
+    (not (contains? (wr-data e) k))
+    (update-wr-data assoc k v)))
 
-(defn assoc-dep-map ^ExceptionInfo [^Throwable t ^IPersistentMap dep-map]
+(defn assoc-dep-map ^WrongInfo [^Throwable t ^IPersistentMap dep-map]
   #_(.printStackTrace t)
-  (-> (if (instance? ExceptionInfo t)
-        ^ExceptionInfo t
+  (-> (if (instance? WrongInfo t)
+        ^WrongInfo t
         (do (.printStackTrace t)
-            (ex-info "unhandled exception" {} t)))
-      (update-ex-data assoc :emitter/namespaces dep-map)))
+            (wr-info "unhandled exception" {} t)))
+      (update-wr-data assoc :emitter/namespaces dep-map)))
 
 ;;; ------------------------------------------------------------------------
 
@@ -128,17 +145,18 @@
     (class-not-found (ex-message ^NoClassDefFoundError x))
     (let [sym (symbol x)]               ;idempotent
       (unresolved "class not found: " sym))))
-(defn no-class-def-found ^ExceptionInfo [^NoClassDefFoundError e]
+(defn no-class-def-found ^WrongInfo [^NoClassDefFoundError e]
   (let [nm (.replace (ex-message e) \/ \.)]
-    (ex-info (str "failed to load class " (q (symbol nil nm))) {} e)))
+    (wr-info (str "failed to load class " (q (symbol nil nm))) {} e)))
 
 
-(defn file [^Path rpath]
+(defn file [^java.nio.file.Path rpath]
   (throw (mk-e (str "failed to locate resource file " (q (str rpath))))))
 
 ;;; This indicates an error regarding a type expression, i.e. an
 ;;; expression of type Class.
-(defn type-expr [^String msg-prefix ^TypeDescriptor$OfField tp]
+(defn type-expr [^String msg-prefix
+                 ^java.lang.invoke.TypeDescriptor$OfField tp]
   (throw (mk-e (str msg-prefix (got tp)))))
 
 (defn other

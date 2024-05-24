@@ -10,11 +10,11 @@
             [tinyclj.alpha.ptest :refer :all]))
 
 (deftest restrictions-of-itf-fn
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo
+  (is (thrown-with-msg? tcljc.wrong.WrongInfo
                         #"type tag on function name is not supported"
                         (asm-expr (fn* ^Runnable foo []
                                        nil))))
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo
+  (is (thrown-with-msg? tcljc.wrong.WrongInfo
                         #"interface function cannot have a name"
                         (asm-expr (^Runnable fn* foo []
                                    nil)))))
@@ -251,7 +251,7 @@
 
 (deftest sig-mismatch
   (is (thrown-with-msg?
-       clojure.lang.ExceptionInfo
+       tcljc.wrong.WrongInfo
        #"function result .*java.lang.Object.* not assignment compatible to method's .*void.*"
        (nmsp '[(ns pkg.ns0)
                (.accept (^java.util.function.Consumer fn* [^String s]
@@ -259,7 +259,7 @@
                         "foo")])))
   
   (is (thrown-with-msg?
-       clojure.lang.ExceptionInfo
+       tcljc.wrong.WrongInfo
        #"function parameter .*int.* not assignment compatible to method's .*java.lang.Object.*"
        (nmsp '[(ns pkg.ns0)
                (.accept (^java.util.function.Consumer fn* ^void [^int s]

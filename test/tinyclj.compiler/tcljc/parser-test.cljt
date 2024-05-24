@@ -1,7 +1,7 @@
 (ns tcljc.parser-test
   (:require [tcljc.parser :as p]
             [tinyclj.alpha.ptest :refer :all])
-  (:import (clojure.lang ExceptionInfo)
+  (:import (tcljc.wrong WrongInfo)
            (java.util ArrayList)))
 
 (deftype StringsFormBuilder [^String cs
@@ -137,7 +137,7 @@
   (is (= [[:open 0 "##"] [:ws 2 " "] [:token 3 "Inf"] [:close 0 6 ""]]
          (strings "## Inf")))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid start of token"
                         (strings "##"))))
 
@@ -159,10 +159,10 @@
   (is (= [[:open 0 "\""] [:text 1 "a b"] [:close 0 4 "\""]]
          (strings "\"a b\"")))          ;"a b"
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"unterminated string"
                         (strings "\"")))
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"incomplete quote at end of line"
                         (strings "\"\\")))
   
@@ -196,7 +196,7 @@
           [:ws 3 " "] [:number 4 "1"] [:close 0 5 "}"]]
          (strings "{:a 1}")))
 
-  (is (thrown-with-msg? ExceptionInfo
+  (is (thrown-with-msg? WrongInfo
                         #"invalid start of token"
                         (strings ")"))))
 

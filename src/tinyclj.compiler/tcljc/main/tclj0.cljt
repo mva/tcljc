@@ -28,10 +28,11 @@
    [tcljc.main.builder :as builder]
    [tinyclj.string :as str])
   (:import
+   (tcljc.wrong WrongInfo)
    (tcljc.io BuildFiles BuildIO NmspIO CompileIO NmspBuilder Msg)
    (tcljc.main.options Options)
    (tcljc.main.task TaskScope)
-   (clojure.lang IPersistentMap IPersistentSet ExceptionInfo)
+   (clojure.lang IPersistentMap IPersistentSet)
    (java.lang.invoke MethodHandles MethodHandles$Lookup MethodHandle)
    (java.net URL)
    (java.nio.file Path Files)
@@ -109,10 +110,10 @@
                 (^Callable fn []
                  (try
                    (.call f)
-                   (catch ExceptionInfo e
+                   (catch WrongInfo e
                      (let [e (wrong/push-line-number e (x/x-ln x-env-ln))]
                        (throw (.assoc-source-file this e))))))))
-  (assoc-source-file [_ ^ExceptionInfo e]
+  (assoc-source-file [_ ^WrongInfo e]
     (wrong/assoc-if-new e :file/resource-url rurl))
 
   (with-source-file [_ rurl src-file-attr]
@@ -363,7 +364,7 @@
   (try
     (-> (time (build-all opts false))
         (invoke/invoke-and-report opts))
-    (catch ExceptionInfo e
+    (catch WrongInfo e
       (efmt/print-emap e)
       (println)
       false)))

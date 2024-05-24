@@ -121,12 +121,12 @@
 
 
 (letfn [(wrong-arity [^Throwable cause form]
-          (throw (ex-info (str "wrong number of args (" (dec (count form))
-                               ") passed to macro") {} cause)))
+          (throw (wrong/wr-info (str "wrong number of args (" (dec (count form))
+                                     ") passed to macro") {} cause)))
         (wrong-expand [^Throwable cause form]
-          (throw (ex-info (str "error while expanding macro "
-                               (wrong/q (first form)))
-                          {} cause)))
+          (throw (wrong/wr-info (str "error while expanding macro "
+                                     (wrong/q (first form)))
+                                {} cause)))
 
         ;; True if `x`'s class has the same name as `cl`.  Use this
         ;; if `x` may come from a different classloader, where class

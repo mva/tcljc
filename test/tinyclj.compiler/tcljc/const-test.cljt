@@ -100,7 +100,7 @@
    [(LDC [:bsm-quote "re-pattern" "Ljava/util/regex/Pattern;" ["foo"]])
     (ARETURN)])
 
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo
+  (is (thrown-with-msg? tcljc.wrong.WrongInfo
                         #"invalid regex: java.util.regex.PatternSyntaxException: Unclosed character class near index 0\n\[\n\^"
                         (str-expr "#\"[\""))))
 
