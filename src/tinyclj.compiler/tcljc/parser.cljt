@@ -86,7 +86,7 @@
             (.end fb pos start-of-open))
           
           (wrong ^int [^int pos msg]
-            (throw (.update-pos fb (wrong/mk-e msg) pos))
+            (throw (.update-pos fb (wrong/wr-info msg) pos))
             -1)
 
           (parse-comment ^int [^int pos]

@@ -157,7 +157,7 @@
   ([^String msg-prefix ^Expr x]
    (wrong-type msg-prefix x (type x)))
   ([^String msg-prefix ^Expr x ^Class tp]
-   (throw (wrong/mk-e (str msg-prefix (wrong/got tp))))))
+   (throw (wrong/wr-info (str msg-prefix (wrong/got tp))))))
 
 (defn arg-count ^int [^Expr x]
   (count (argv x)))

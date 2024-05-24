@@ -23,9 +23,13 @@
     (str "tcljc.wrong.WrongInfo: " (.getMessage this) " " (.toString data))))
 
 (defn wr-info
+  (^WrongInfo [^String msg]
+   (wr-info msg nil))
   (^WrongInfo [^String msg ^IPersistentMap map]
    (wr-info msg map nil))
   (^WrongInfo [^String msg ^IPersistentMap map ^Throwable cause]
+   #_(prn :error msg map)
+   #_(.printStackTrace (Throwable.))
    (WrongInfo. msg cause (or map clojure.lang.PersistentArrayMap/EMPTY))))
 
 (defn wr-data ^IPersistentMap [ex]
@@ -109,9 +113,9 @@
 
 (defn syntax
   ([^String msg]
-   (throw (mk-e msg)))
+   (throw (wr-info msg)))
   ([^String msg-prefix form]
-   (throw (mk-e-line-number (str msg-prefix (got-q form)) form))))
+   (throw (wr-info-line-number (str msg-prefix (got-q form)) form))))
 (defn ensure-sym
   (^Symbol [form]
    (if (symbol? form)
@@ -130,15 +134,15 @@
 
 
 (defn unresolved [^String msg-prefix sym-or-str]
-  (throw (mk-e (str msg-prefix (q sym-or-str)))))
+  (throw (wr-info (str msg-prefix (q sym-or-str)))))
 (defn unresolved-nmsp-sym [resolved-ns-nm ^Symbol fq-sym]
-  (throw (mk-e (str "no public var " (q (name fq-sym)) " in namespace "
-                    (q resolved-ns-nm)))))
+  (throw (wr-info (str "no public var " (q (name fq-sym)) " in namespace "
+                       (q resolved-ns-nm)))))
 (defn unresolved-interop [^String msg-prefix ^String nm ^Class opt-owner
                           ^IPersistentMap data]
-  (throw (mk-e (cond-> (str msg-prefix (q (symbol nil nm)))
-                 (some? opt-owner) (str " in " (symbol nil (.getName opt-owner))))
-               data)))
+  (throw (wr-info (cond-> (str msg-prefix (q (symbol nil nm)))
+                    (some? opt-owner) (str " in " (symbol nil (.getName opt-owner))))
+                  data)))
 
 (defn class-not-found [x]
   (if (instance? NoClassDefFoundError x)
@@ -151,19 +155,19 @@
 
 
 (defn file [^java.nio.file.Path rpath]
-  (throw (mk-e (str "failed to locate resource file " (q (str rpath))))))
+  (throw (wr-info (str "failed to locate resource file " (q (str rpath))))))
 
 ;;; This indicates an error regarding a type expression, i.e. an
 ;;; expression of type Class.
 (defn type-expr [^String msg-prefix
                  ^java.lang.invoke.TypeDescriptor$OfField tp]
-  (throw (mk-e (str msg-prefix (got tp)))))
+  (throw (wr-info (str msg-prefix (got tp)))))
 
 (defn other
   ([^String msg]
-   (throw (mk-e msg)))
+   (throw (wr-info msg)))
   ([^String msg form]
-   (throw (mk-e-line-number msg form))))
+   (throw (wr-info-line-number msg form))))
 
 ;;; ------------------------------------------------------------------------
 

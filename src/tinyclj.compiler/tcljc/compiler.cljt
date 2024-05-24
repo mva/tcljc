@@ -161,7 +161,7 @@
 (defn- wrong-no-arity [^FnForm fn-form [^Expr op & args]]
   (let [nm (when (instance? BindingRef op)
              (wrong/q (.simple-nm ^BindingRef op)))]
-    (throw (wrong/mk-e (str "function " nm " has no arity " (count args))))))
+    (throw (wrong/wr-info (str "function " nm " has no arity " (count args))))))
 
 
 (defn- take-member ^String [x]
