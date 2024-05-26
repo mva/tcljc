@@ -153,7 +153,7 @@
 (defn unresolved-interop [^String msg-prefix ^String nm ^Class opt-owner
                           ^IPersistentMap data]
   (throw (wr-info (cond-> (str msg-prefix (q (symbol nil nm)))
-                    (some? opt-owner) (str " in " (symbol nil (.getName opt-owner))))
+                    (some? opt-owner) (str " in " (cfg/type-symbol opt-owner)))
                   data)))
 
 (defn class-not-found [x]
