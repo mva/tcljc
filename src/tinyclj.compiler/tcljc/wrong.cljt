@@ -7,7 +7,8 @@
 ;; You must not remove this notice, or any other, from this software.
 (ns tcljc.wrong
   (:require [tcljc.config :as cfg]
-            [tinyclj.alpha.ptest__term :as term])
+            [tinyclj.alpha.ptest__term :as term]
+            [tinyclj.string :as str])
   (:import (clojure.lang Symbol IPersistentMap)))
 
 ;;; Compilation errors raise an exception of type WrongInfo.  It
@@ -115,6 +116,10 @@
 (defn got ^String [x] (str " (got: " (str* x) ")"))
 (defn got-int ^String [^int i] (got (object i)))
 (defn got-q ^String [x] (got (q x)))
+(defn got-classes ^String [cls]
+  (str " (got: " (->> (map #(.getName ^Class %) cls)
+                      (sort)
+                      (str/join " ")) ")"))
 
 
 

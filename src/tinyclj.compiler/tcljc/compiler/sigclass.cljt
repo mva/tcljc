@@ -200,18 +200,30 @@
   (boolean (-> nm (meta) :pass-to-super-constructor)))
 
 (defn- take-super-mhd [tps field-sig ^Ctx ctx]
-  (let [cl ^Class (first tps)]
-    (if (or (nil? cl) (jb/array? cl) (jb/primitive? cl) (jb/interface? cl))
+  ;; note: implemented classes in `tps` are unordered
+  (let [not-class? (fn ^boolean [^Class tp]
+                     (or (jb/interface? tp)
+                         (jb/array? tp)
+                         (jb/primitive? tp)))
+        cls (seq (remove not-class? tps))]
+    (cond
+      (nil? cls)
       [rt/object-constructor tps]
-      ;; Right now, this does not check whether a constructor with
-      ;; this signature exists.  This check is complicated by the fact
-      ;; that the constructor does not to be public.  For example,
-      ;; PrintWriter-on in core_print.cljt uses the protected
-      ;; constructor of Writer.
-      [(->> (filter pass-to-super? field-sig)
-            (map #(sig/tag-of % false jb/Object ctx))
-            (rt/fixed-args-constructor cl))
-       (rest tps)])))
+      
+      (nil? (next cls))
+      (let [cl ^Class (first cls)]
+        ;; Right now, this does not check whether a constructor with
+        ;; this signature exists.  This check is complicated by the
+        ;; fact that the constructor may be non-public.  For example,
+        ;; PrintWriter-on in core_print.cljt uses the protected
+        ;; constructor of Writer.
+        [(->> (filter pass-to-super? field-sig)
+              (map #(sig/tag-of % false jb/Object ctx))
+              (rt/fixed-args-constructor cl))
+         (remove #(identical? cl %) tps)])
+      
+      :else (wrong/other (str "deftype can only extend a single class"
+                              (wrong/got-classes cls))))))
 
 (defn- super-classes [itfs field-sig ^Ctx ctx]
   (letfn [(take-class-symbol ^Class [form]
