@@ -18,8 +18,8 @@
           unboxing-test boxing-test fn-member-test
 
           namespace-test fn-test itf-fn-test variadic-test macro-test
-          deftype-test set-test definterface-test closure-test line-test
-          letfn-test reify-test require-test
+          deftype-test record-test set-test definterface-test closure-test
+          line-test letfn-test reify-test require-test
 
           rtiow-nocore-test)
    
@@ -70,6 +70,7 @@
     tcljc.variadic-test
     tcljc.macro-test
     tcljc.deftype-test
+    tcljc.record-test
     tcljc.set-test
     tcljc.definterface-test
     tcljc.closure-test

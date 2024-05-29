@@ -35,7 +35,8 @@
                FnForm Arity ArityCode FnPatch
                PrimitiveFnRef FnPrimitiveFn FnMacroFn
                DeftypeDef MethodDef IAdaptPath)
-   (clojure.lang Symbol Keyword Var ISeq IPersistentVector IPersistentMap IMeta)
+   (clojure.lang Symbol Keyword Var ISeq IPersistentVector IPersistentMap
+                 IPersistentSet IMeta)
    (java.lang.classfile ClassFile Opcode)
    (java.lang.constant ConstantDesc ClassDesc DirectMethodHandleDesc
                        ConstantDescs)
@@ -929,14 +930,21 @@
                m (.getDeclaredMethod (class ld) "ephemeralClass" byte/1)]
            (-> (.invoke m ld (doto (new Object/1 1) (aset 0 bs)))
                (cfg/validate-defined-class))))
+       (name-and-type-set ^IPersistentSet [mdefs]
+         (into #{} (map (fn [^MethodDef mdef]
+                          (let [at (.at mdef)]
+                            [(.method-name at) (x/at-mtd at)])))
+               mdefs))
        (dtp-class-def ^DeftypeDef [^Env env short-sym fq-sym binary-sym
                                    field-sig opts methods]
          (let [ctx (.ctx env)
                this-class (ClassDesc/of (name binary-sym))
+               supers (sigclass/super-classes (:implements opts) field-sig ctx)
+               abstract? (boolean (:abstract opts))
                cdef (sigclass/eph-dtp-class-def (ctx/this-ns ctx)
-                                                (.get-imports ctx)
-                                                this-class field-sig opts
-                                                methods ctx)
+                                                (.get-imports ctx) this-class
+                                                field-sig supers #{}
+                                                abstract? ctx)
                
                ;; Construct ephemeral type instance that is only valid
                ;; inside this deftype* and derive the deftype's
@@ -952,7 +960,16 @@
                env (add-fields env field-brefs)
                method-env (with-ctx env method-ctx)
                mdefs (mapv #(method-def method-env % etp) methods)]
-           (DeftypeDef. cdef field-brefs mdefs)))
+           (-> (if (or (empty? mdefs) (not (.java-record? supers)))
+                 cdef
+                 ;; rebuild the ephemeral class, omitting any method
+                 ;; definitions that are provided as part of `mdefs`
+                 (sigclass/eph-dtp-class-def (ctx/this-ns ctx)
+                                             (.get-imports ctx) this-class
+                                             field-sig supers
+                                             (name-and-type-set mdefs)
+                                             abstract? ctx))
+               (DeftypeDef. field-brefs mdefs))))
        (deftype*-form ^Expr [[_ fq-sym binary-sym field-sig
                               & opts+specs :as form]]
          ;; only do rudimentary error messages because this form is

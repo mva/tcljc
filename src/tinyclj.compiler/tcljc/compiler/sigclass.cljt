@@ -23,7 +23,7 @@
    (tcljc.classfile ClassDef FieldDef ILdStInstr)
    (tcljc.expr Arity Binding)
    (tcljc.context Ctx)
-   (clojure.lang Symbol IPersistentMap IPersistentVector)
+   (clojure.lang Symbol IPersistentMap IPersistentVector IPersistentSet)
    (java.lang.classfile ClassFile ClassBuilder CodeBuilder TypeKind)
    (java.lang.classfile.attribute RecordAttribute RecordComponentInfo)
    (java.lang.constant ClassDesc MethodTypeDesc MethodHandleDesc
@@ -199,7 +199,11 @@
 (defn- pass-to-super? ^boolean [^Symbol nm]
   (boolean (-> nm (meta) :pass-to-super-constructor)))
 
-(defn- take-super-mhd [tps field-sig ^Ctx ctx]
+(deftype Supers [^DirectMethodHandleDesc super-mhd
+                 implements-itfs        ;seq of interface Class
+                 ^boolean java-record?])
+
+(defn- take-super-mhd ^Supers [tps field-sig ^Ctx ctx]
   ;; note: implemented classes in `tps` are unordered
   (let [not-class? (fn ^boolean [^Class tp]
                      (or (jb/interface? tp)
@@ -208,7 +212,7 @@
         cls (seq (remove not-class? tps))]
     (cond
       (nil? cls)
-      [rt/object-constructor tps]
+      (Supers. rt/object-constructor tps false)
       
       (nil? (next cls))
       (let [cl ^Class (first cls)]
@@ -217,21 +221,22 @@
         ;; fact that the constructor may be non-public.  For example,
         ;; PrintWriter-on in core_print.cljt uses the protected
         ;; constructor of Writer.
-        [(->> (filter pass-to-super? field-sig)
-              (map #(sig/tag-of % false jb/Object ctx))
-              (rt/fixed-args-constructor cl))
-         (remove #(identical? cl %) tps)])
+        (Supers. (->> (filter pass-to-super? field-sig)
+                      (map #(sig/tag-of % false jb/Object ctx))
+                      (rt/fixed-args-constructor cl))
+                 (remove #(identical? cl %) tps)
+                 (identical? java.lang.Record cl)))
       
       :else (wrong/other (str "deftype can only extend a single class"
                               (wrong/got-classes cls))))))
 
-(defn- super-classes [itfs field-sig ^Ctx ctx]
+(defn super-classes ^Supers [itfs field-sig ^Ctx ctx]
   (letfn [(take-class-symbol ^Class [form]
             (or (when (symbol? form) (ctx/lookup-type form ctx))
                 (sig/wrong-class form)))]
     (let [tps (mapv take-class-symbol itfs) ;eager
-          [super-mhd tps :as supers] (take-super-mhd tps field-sig ctx)]
-      (doseq [tp tps]
+          supers (take-super-mhd tps field-sig ctx)]
+      (doseq [tp (.implements-itfs supers)]
         (sig/ensure-interface tp))
       supers)))
 
@@ -307,7 +312,9 @@
   
   (defn eph-dtp-class-def ^ClassDef [^String pkg-name ^IPersistentMap imports
                                      ^ClassDesc this-class field-sig
-                                     opts methods ^Ctx ctx]
+                                     ^Supers supers
+                                     ^IPersistentSet omit-name-and-type?
+                                     ^boolean abstract? ^Ctx ctx]
     (letfn [(constr-argn ^int [^DirectMethodHandleDesc mhd]
               (-> mhd .invocationType .parameterCount))
             (parameter-ld ^ILdStInstr [^int i ^FieldDef fdef]
@@ -340,27 +347,23 @@
                                        (record-factory xb this-class
                                                        primary-param-lds
                                                        factory-fieldv)))))))
-
-            (no-toString? ^boolean [methods]
-              (->> methods
-                   (filter #(and (= (first %) 'toString)
-                                 (= (count (second %)) 1)))
-                   (first)
-                   (nil?)))
+            
             (object-method ^ClassBuilder [^ClassBuilder cb
                                           ^DynamicCallSiteDesc dcsd]
-              (.withMethodBody
-               cb (.invocationName dcsd)
-               (-> dcsd (.invocationType) (.dropParameterTypes 0 1))
-               (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_FINAL)
-               (cf/with-xbh [xb]
-                 (let [tk (-> (.invocationType dcsd)
-                              (.returnType)
-                              (TypeKind/from))]
-                   (cond-> (.aload xb 0)
-                     (= (.invocationName dcsd) "equals") (.aload 1)
-                     true (.invokedynamic dcsd)
-                     true (.return_ tk))))))
+              (let [mtd (-> dcsd (.invocationType) (.dropParameterTypes 0 1))]
+                (cond-> cb
+                  (not (omit-name-and-type? [(.invocationName dcsd) mtd]))
+                  (.withMethodBody
+                   (.invocationName dcsd) mtd
+                   (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_FINAL)
+                   (cf/with-xbh [xb]
+                     (let [tk (-> (.invocationType dcsd)
+                                  (.returnType)
+                                  (TypeKind/from))]
+                       (cond-> (.aload xb 0)
+                         (= (.invocationName dcsd) "equals") (.aload 1)
+                         true (.invokedynamic dcsd)
+                         true (.return_ tk))))))))
             (object-method-args ^ConstantDesc/1 [^IPersistentVector fieldv]
               (let [n (count fieldv)
                     a (new ConstantDesc/1 (+ n 2))]
@@ -372,8 +375,7 @@
                           (MethodHandleDesc/ofField rt/mhk-getter this-class
                                                     (.mnm field) (.tpd field)))))
                 a))
-            (java-record-elements ^Consumer [^IPersistentVector fieldv
-                                             ^boolean provide-toString?]
+            (java-record-elements ^Consumer [^IPersistentVector fieldv]
               (cf/with-cbh [cb]
                 (let [inv-toString (rt/mtd-of* rt/String this-class)
                       inv-hashCode (rt/mtd-of* rt/int this-class)
@@ -381,16 +383,16 @@
                       dcsd (DynamicCallSiteDesc/of rt/bsm-object-method
                                                    "toString" inv-toString
                                                    (object-method-args fieldv))]
-                  (-> (if provide-toString?
-                        (object-method cb dcsd)
-                        cb)
+                  (-> (object-method cb dcsd)
                       (object-method (.withNameAndType dcsd "hashCode"
                                                        inv-hashCode))
                       (object-method (.withNameAndType dcsd "equals"
                                                        inv-equals))))
 
-                (doseq [^FieldDef field fieldv]
-                  (.withMethodBody cb (.mnm field) (rt/mtd-of* (.tpd field))
+                (doseq [^FieldDef field fieldv
+                        :let [mtd (rt/mtd-of* (.tpd field))]
+                        :when (not (omit-name-and-type? [(.mnm field) mtd]))]
+                  (.withMethodBody cb (.mnm field) mtd
                                    ClassFile/ACC_PUBLIC
                                    (cf/with-xbh [xb]
                                      (field-getter xb this-class field))))
@@ -404,8 +406,7 @@
             (field-cbh ^Consumer [^FieldDef fdef]
               (cf/with-cbh [cb]
                 (.withField cb (.mnm fdef) (.tpd fdef) (.flags fdef))))]
-      (let [[super-mhd itfs] (super-classes (:implements opts) field-sig ctx)
-            java-record? (.equals rt/Record (.owner ^DirectMethodHandleDesc super-mhd))
+      (let [java-record? (.java-record? supers)
 
             eph-field (fn ^FieldDef [nm]
                         ;; mirrors `field-bref` below
@@ -419,7 +420,7 @@
                           field-sig)
                         (mapv eph-field))
 
-            flags (-> (if (:abstract opts)
+            flags (-> (if abstract?
                         (do (when java-record?
                               (wrong/other "java.lang.Record cannot be declared :abstract"))
                             ClassFile/ACC_ABSTRACT)
@@ -436,12 +437,13 @@
         ;; put constructor into class definition, so that it is
         ;; visible for methods of the deftype*
         (cf/class-def
-         this-class flags (map rt/cd-of itfs) super-mhd fieldv
-         (cond-> [(primary-constructor super-mhd fieldv)]
+         this-class flags
+         (map rt/cd-of (.implements-itfs supers)) (.super-mhd supers) fieldv
+         (cond-> [(primary-constructor (.super-mhd supers) fieldv)]
            record? (conj (record-constructors fieldv))
-           java-record? (conj (java-record-elements fieldv (no-toString? methods)))
+           java-record? (conj (java-record-elements fieldv))
            true (into (map field-cbh)
-                      (subvec fieldv (constr-argn super-mhd))))))))
+                      (subvec fieldv (constr-argn (.super-mhd supers)))))))))
 
   (defn dtp-field-brefs [^ClassDesc this-class field-sig ^Ctx ctx]
     (letfn [(field-bref [nm]
@@ -463,8 +465,10 @@
 ;;; ------------------------------------------------------------------------
 
 (defn eph-reify-class-def ^ClassDef [^ClassDesc this-class itfs ^Ctx ctx]
-    (let [field-sig []
-          [super-mhd itfs] (super-classes itfs field-sig ctx)
-          itfs (cons (ctx/get-type rt/clnm-iobj ctx) itfs)
-          flags ClassFile/ACC_PUBLIC]
-      (cf/class-def this-class flags (map rt/cd-of itfs) super-mhd [] [])))
+  (let [field-sig []
+        supers (super-classes itfs field-sig ctx)
+        flags ClassFile/ACC_PUBLIC]
+    (cf/class-def this-class flags (->> (.implements-itfs supers)
+                                        (cons (ctx/get-type rt/clnm-iobj ctx))
+                                        (map rt/cd-of))
+                  (.super-mhd supers) [] [])))

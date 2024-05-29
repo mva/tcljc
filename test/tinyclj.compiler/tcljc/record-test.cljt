@@ -1,0 +1,220 @@
+;; Copyright (c) Michael van Acken. All rights reserved.
+;; The use and distribution terms for this software are covered by the
+;; Eclipse Public License 2.0 (https:;;www.eclipse.org/legal/epl-v20.html)
+;; which can be found in the file epl-v20.html at the root of this distribution.
+;; By using this software in any fashion, you are agreeing to be bound by
+;; the terms of this license.
+;; You must not remove this notice, or any other, from this software.
+(ns tcljc.record-test
+  (:require [tcljc.bootstrap :refer [nmsp]]
+            [tinyclj.alpha.ptest :refer :all]))
+
+(deftest data-test
+  (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/Rec"
+                   nil "java/lang/Record" [IType])
+            [(FIELD [PRIVATE FINAL] "a" "I")]
+            [(FIELD [PRIVATE FINAL] "b" "I")]
+            
+            [(METHOD [PUBLIC] "<init>" "(II)V")
+             (ALOAD_0)
+             (ILOAD_1)
+             (PUTFIELD . "a" "I")
+             (ALOAD_0)
+             (ILOAD_2)
+             (PUTFIELD . "b" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Record "<init>" "()V")
+             (RETURN)]
+
+            [(METHOD [PUBLIC FINAL] "toString" "()Ljava/lang/String;")
+             (ALOAD_0)
+             (INVOKEDYNAMIC "toString" "(Lpkg/ns0/Rec;)Ljava/lang/String;"
+                            :bsm-object-method [. "a;b"
+                                                [GETTER . "a" "I"]
+                                                [GETTER . "b" "I"]])
+             (ARETURN)]
+            [(METHOD [PUBLIC FINAL] "hashCode" "()I")
+             (ALOAD_0)
+             (INVOKEDYNAMIC "hashCode" "(Lpkg/ns0/Rec;)I"
+                            :bsm-object-method [. "a;b"
+                                                [GETTER . "a" "I"]
+                                                [GETTER . "b" "I"]])
+             (IRETURN)]
+            [(METHOD [PUBLIC FINAL] "equals" "(Ljava/lang/Object;)Z")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKEDYNAMIC "equals" "(Lpkg/ns0/Rec;Ljava/lang/Object;)Z"
+                            :bsm-object-method [. "a;b"
+                                                [GETTER . "a" "I"]
+                                                [GETTER . "b" "I"]])
+             (IRETURN)]
+
+            [(METHOD [PUBLIC] "a" "()I")
+             (ALOAD_0) (GETFIELD . "a" "I") (IRETURN)]
+            [(METHOD [PUBLIC] "b" "()I")
+             (ALOAD_0) (GETFIELD . "b" "I") (IRETURN)]
+
+            [:RecordAttribute
+             [a "I"]
+             [b "I"]]]
+           
+           [(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (RETURN)]]
+           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (deftype*
+                   pkg.ns0/Rec
+                   pkg.ns0.Rec
+                   [^int a ^int b]
+                   :implements [java.lang.Record clojure.lang.IType])]))))
+
+(deftest empty-test
+  (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/Rec"
+                   nil "java/lang/Record" [IType])
+            [(METHOD [PUBLIC] "<init>" "()V")
+             (ALOAD_0)
+             (INVOKESPECIAL Record "<init>" "()V")
+             (RETURN)]
+            
+            [(METHOD [PUBLIC FINAL] "toString" "()Ljava/lang/String;")
+             (ALOAD_0)
+             (INVOKEDYNAMIC "toString" "(Lpkg/ns0/Rec;)Ljava/lang/String;"
+                            :bsm-object-method [. ""])
+             (ARETURN)]
+            [(METHOD [PUBLIC FINAL] "hashCode" "()I")
+             (ALOAD_0)
+             (INVOKEDYNAMIC "hashCode" "(Lpkg/ns0/Rec;)I"
+                            :bsm-object-method [. ""])
+             (IRETURN)]
+            [(METHOD [PUBLIC FINAL] "equals" "(Ljava/lang/Object;)Z")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKEDYNAMIC "equals" "(Lpkg/ns0/Rec;Ljava/lang/Object;)Z"
+                            :bsm-object-method [. ""])
+             (IRETURN)]
+            
+            [:RecordAttribute
+             ]]
+           
+           [(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (RETURN)]]
+           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (deftype*
+                   pkg.ns0/Rec
+                   pkg.ns0.Rec
+                   []
+                   :implements [java.lang.Record clojure.lang.IType])]))))
+
+(deftest custom-Object-methods-test
+  (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/Rec"
+                   nil "java/lang/Record" [IType])
+            [(METHOD [PUBLIC] "<init>" "()V")
+             (ALOAD_0)
+             (INVOKESPECIAL Record "<init>" "()V")
+             (RETURN)]
+            
+            [(METHOD [PUBLIC] "hashCode" "()I")
+             ["LOCAL 0: Rec _"]
+             (ICONST_M1)
+             (IRETURN)]
+            [(METHOD [PUBLIC] "equals" "(Ljava/lang/Object;)Z")
+             ["LOCAL 0: Rec _"]
+             ["LOCAL 1: Object o"]
+             (ICONST_1)
+             (IRETURN)]
+            [(METHOD [PUBLIC] "toString" "()Ljava/lang/String;")
+             ["LOCAL 0: Rec _"]
+             (LDC "foo")
+             (ARETURN)]
+            
+            [:RecordAttribute
+             ]]
+           
+           [(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (RETURN)]]
+           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (deftype*
+                   pkg.ns0/Rec
+                   pkg.ns0.Rec
+                   []
+                   :implements [java.lang.Record clojure.lang.IType]
+                   (hashCode [_] -1)
+                   (equals [_ o] true)
+                   (toString [_] "foo"))]))))
+
+(deftest custom-accessor-method-test
+  (is (= '[[(CLASS Vx [PUBLIC FINAL]
+                   "pkg/ns0/Rec" nil
+                   "java/lang/Record" [IType])
+            [(FIELD [PRIVATE FINAL] "a" "I")]
+            
+            [(METHOD [PUBLIC] "<init>" "(I)V")
+             (ALOAD_0)
+             (ILOAD_1)
+             (PUTFIELD . "a" "I")
+             (ALOAD_0)
+             (INVOKESPECIAL Record "<init>" "()V")
+             (RETURN)]
+            
+            [(METHOD [PUBLIC FINAL] "toString" "()Ljava/lang/String;")
+             (ALOAD_0)
+             (INVOKEDYNAMIC "toString" "(Lpkg/ns0/Rec;)Ljava/lang/String;"
+                            :bsm-object-method [. "a" [GETTER . "a" "I"]])
+             (ARETURN)]
+            [(METHOD [PUBLIC FINAL] "hashCode" "()I")
+             (ALOAD_0)
+             (INVOKEDYNAMIC "hashCode" "(Lpkg/ns0/Rec;)I"
+                            :bsm-object-method [. "a" [GETTER . "a" "I"]])
+             (IRETURN)]
+            [(METHOD [PUBLIC FINAL] "equals" "(Ljava/lang/Object;)Z")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKEDYNAMIC "equals" "(Lpkg/ns0/Rec;Ljava/lang/Object;)Z"
+                            :bsm-object-method [. "a" [GETTER . "a" "I"]])
+             (IRETURN)]
+            
+            [(METHOD [PUBLIC] "a" "()I")
+             ["LOCAL 0: Rec _"]
+             (ICONST_M1)
+             (IRETURN)]
+            
+            [:RecordAttribute
+             [a "I"]]]
+           
+           [(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (RETURN)]]
+           
+           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (deftype*
+                   pkg.ns0/Rec
+                   pkg.ns0.Rec
+                   [^int a]
+                   :implements [java.lang.Record clojure.lang.IType]
+                   (a [_] -1))]))))
