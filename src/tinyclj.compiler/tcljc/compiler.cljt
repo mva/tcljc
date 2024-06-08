@@ -591,7 +591,7 @@
                  (tp/progn-expr acc tail))))
            x/expr-empty))
        
-       (compile-body ^Expr [^Env env ^Arity at ^int body-idx]
+       (compile-body ^Expr [^Env env ^long x-env ^Arity at ^int body-idx]
          (-> (with-recur-fn env (mk-recur-fn (.paramv at)))
              (tail-forms (x/flags-body x-env (.aform at))
                          (nthrest (.aform at) body-idx))
@@ -621,7 +621,7 @@
                                        (-> (enter-fn-arity env' unique-mnm
                                                            at this-bref)
                                            (add-locals (.paramv at))
-                                           (compile-body at 1)))
+                                           (compile-body x-env at 1)))
                                 at' (cond-> at
                                       (auto-rtype? at)
                                       (x/with-rtype (x/type body)))]
@@ -907,7 +907,7 @@
            (let [receiver-b (sig/mk-receiver (.level at) (.this-name at) etp)
                  env (add-locals env (cons receiver-b (.paramv at)))]
              (x/mk-arity-code at (.bref receiver-b)
-                              (compile-body env at 2)))))
+                              (compile-body env x-env at 2)))))
        (method-def ^MethodDef [^Env env form ^Class etp]
          (with-error-context [x-env form]
            (let [at (sigclass/method-arity-type etp form x/lvl-environment
