@@ -28,7 +28,7 @@
          (asm-expr ^boolean [^boolean x]
                    (if :else (throw (IllegalArgumentException.)))))))
 
-(deftest if-nil-or-object
+(deftest if-nil-or-object               ;result type is Object
   (is (= '[["LOCAL 0: boolean x"]
            ["LOCAL 1: Object y"]
            (ILOAD_0)
@@ -43,7 +43,7 @@
                      nil
                      y)))))
 
-(deftest if-string-or-object
+(deftest if-string-or-object            ;result type is Object
   (is (= '[["LOCAL 0: boolean x"]
            ["LOCAL 1: Object y"]
            (ILOAD_0)
@@ -58,10 +58,64 @@
                      "foo"
                      y)))))
 
-(deftest if-int-or-long
+(deftest if-int-or-long                 ;result type is long
   (is (= '[(LCONST_0) (LRETURN)]
          (asm-expr []
                    (if true (int 0) (long 0))))))
+
+(deftest if-int-or-object               ;result type is int
+  (is (= '[["LOCAL 0: int k"]
+           ["LOCAL 1: Object a"]
+           (ILOAD_0)
+           (IFGE L:0)
+           (ALOAD_1)
+           (CHECKCAST Integer)
+           (INVOKEVIRTUAL Integer "intValue" "()I")
+           (IRETURN)
+           [L:0]
+           (ILOAD_0)
+           (IRETURN)]
+         (asm-expr [^int k ^Object a]
+                   (if (< k 0) a k))))
+  (is (= '[["LOCAL 0: int k"]
+           ["LOCAL 1: Object a"]
+           (ILOAD_0)
+           (IFLT L:0)
+           (ILOAD_0)
+           (IRETURN)
+           [L:0]
+           (ALOAD_1)
+           (CHECKCAST Integer)
+           (INVOKEVIRTUAL Integer "intValue" "()I")
+           (IRETURN)]
+         (asm-expr [^int k ^Object a]
+                   (if (>= k 0) k a)))))
+
+(deftest if-Integer-or-object           ;result type is Object
+  (is (= '[["LOCAL 0: Integer k"]
+           ["LOCAL 1: Object a"]
+           (ALOAD_0)
+           (INVOKEVIRTUAL Integer "intValue" "()I")
+           (IFGE L:0)
+           (ALOAD_1)
+           (ARETURN)
+           [L:0]
+           (ALOAD_0)
+           (ARETURN)]
+         (asm-expr [^Integer k ^Object a]
+                   (if (< ^int k 0) a k))))
+  (is (= '[["LOCAL 0: Integer k"]
+           ["LOCAL 1: Object a"]
+           (ALOAD_0)
+           (INVOKEVIRTUAL Integer "intValue" "()I")
+           (IFLT L:0)
+           (ALOAD_0)
+           (ARETURN)
+           [L:0]
+           (ALOAD_1)
+           (ARETURN)]
+         (asm-expr [^Integer k ^Object a]
+                   (if (>= ^int k 0) k a)))))
 
 (deftest nested-if-1
   (is (= '[["LOCAL 0: int i"]
