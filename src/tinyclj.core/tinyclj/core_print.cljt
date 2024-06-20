@@ -557,25 +557,28 @@
 (defn PrintWriter-on
   "implements java.io.PrintWriter given flush-fn, which will be called
   when .flush() is called, with a string built up since the last call to .flush().
-  if not nil, close-fn will be called with no arguments when .close is called"
+  if not nil, close-fn will be called with no arguments when .close is called.
+  autoflush? determines if the PrintWriter will autoflush, false by default."
   {:added "1.10"}
-  ^java.io.PrintWriter [flush-fn close-fn]
-  (let [sb (StringBuilder.)]
-    (-> (reify*
-         [Writer]
-         (flush [_]
-                (when (pos? (.length sb))
-                  (flush-fn (.toString sb)))
-                (.setLength sb 0))
-         (close [this]
-                (.flush this)
-                (when close-fn (close-fn))
-                nil)
-         (write [_ ^String str-cbuf ^int off ^int len]
-                (when (pos? len)
-                  (.append sb str-cbuf off len)))
-         (write [_ ^char/1 str-cbuf ^int off ^int len]
-                (when (pos? len)
-                  (.append sb str-cbuf off len))))
-        java.io.BufferedWriter.
-        java.io.PrintWriter.)))
+  (^java.io.PrintWriter [flush-fn close-fn]
+   (PrintWriter-on flush-fn close-fn false))
+  (^java.io.PrintWriter [flush-fn close-fn ^boolean autoflush?]
+   (let [sb (StringBuilder.)]
+     (-> (reify*
+          [Writer]
+          (flush [_]
+                 (when (pos? (.length sb))
+                   (flush-fn (.toString sb)))
+                 (.setLength sb 0))
+          (close [this]
+                 (.flush this)
+                 (when close-fn (close-fn))
+                 nil)
+          (write [_ ^String str-cbuf ^int off ^int len]
+                 (when (pos? len)
+                   (.append sb str-cbuf off len)))
+          (write [_ ^char/1 str-cbuf ^int off ^int len]
+                 (when (pos? len)
+                   (.append sb str-cbuf off len))))
+         (java.io.BufferedWriter.)
+         (java.io.PrintWriter. autoflush?)))))
