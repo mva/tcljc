@@ -38,12 +38,23 @@
                   ;; note: imported class files have no req-strs and
                   ;; are implicitly "good"
                   (.put !known-good ns-str good?)
-                  good?)))]
+                  good?)))
+            (concurrent-delete-error ^void [^Exception e]
+              (println)
+              (println "Is a second `--watch` process running for this project?")
+              (println "Failed to delete" (.getMessage e)) ;assumes NoSuchFileException
+              (println "Exiting...")
+              (System/exit 1))]
       (reduce-kv (fn [acc ns-str _]
                    (if (known-good? ns-str)
                      acc
-                     (do (cfg/delete-package-classes (.dest-dir opts) ns-str)
-                         (dissoc acc ns-str))))
+                     (try 
+                       (cfg/delete-package-classes (.dest-dir opts) ns-str)
+                       (dissoc acc ns-str)
+                       (catch java.io.UncheckedIOException e
+                         (concurrent-delete-error (.getCause e)))
+                       (catch java.nio.file.NoSuchFileException e
+                         (concurrent-delete-error e)))))
                  dep-map dep-map))))
 
 ;; Returns the dependency map of all completed(!) namespaces.  On
