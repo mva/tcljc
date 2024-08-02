@@ -15,7 +15,6 @@ JAVA_OPTS=--enable-preview
 #JAVA_OPTS += -XX:+UseG1GC -Xlog:gc*
 #JAVA_OPTS += -XX:+UseZGC -XX:+ZGenerational -Xlog:gc*
 #JAVA_OPTS += -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -Xlog:gc*
-#JAVA_OPTS += -Djdk.tracePinnedThreads=full
 #JAVA_OPTS += -XX:+UnlockDiagnosticVMOptions -XX:+PrintFlagsFinal
 
 #DET=--deterministic

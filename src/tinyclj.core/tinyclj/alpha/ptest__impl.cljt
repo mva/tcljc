@@ -95,10 +95,6 @@
 
 ;;; ------------------------------------------------------------------------
 
-;;; Don't call this when materializing a lazy seq.  Use
-;;; -Djdk.tracePinnedThreads to see where the monitors are taken.
-;;; Single collection `mapv` is fine (it's a reduce), but e.g. `map`
-;;; of a function doing a `get-future` is not.
 (defn- get-future [x]
   (if (instance? Future x)
     (.get ^Future x 5 TimeUnit/HOURS) ;timeout earlier than with-executor
