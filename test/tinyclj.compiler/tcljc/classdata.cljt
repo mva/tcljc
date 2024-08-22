@@ -380,12 +380,12 @@
                       (let [xm ^CodeAttribute elem
                             owner-cld (-> mm .parent ^ClassModel (.get)
                                           .thisClass .asSymbol)]
-                        (instructions-into acc xm owner-cld (.elements xm)))
+                        (instructions-into acc xm owner-cld (.elementList xm)))
                       (if-some [x (method-element elem)]
                         (conj acc x)
                         acc)))
                   [(method-header mm)]
-                  (.elements mm)))
+                  (.elementList mm)))
 
         (field-element [elem]
           (switch-on-type
@@ -416,7 +416,7 @@
                 (-> fm .fieldName .stringValue)
                 (-> fm .fieldType .stringValue)))
         (field-data [^FieldModel fm]
-          (into [(field-header fm)] (keep field-element) (.elements fm)))
+          (into [(field-header fm)] (keep field-element) (.elementList fm)))
 
         
         (attribute-data [^Attribute attr]
