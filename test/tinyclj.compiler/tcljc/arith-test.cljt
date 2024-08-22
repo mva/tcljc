@@ -93,6 +93,36 @@
   (is (= '[["LOCAL 0: double a"] (DLOAD_0) (DNEG) (DRETURN)]
          (asm-expr ^double [^double a] (- a)))))
 
+(deftest xdiv-float-nary-test
+  (is (= '[["LOCAL 0: int x"]
+           (ILOAD_0)
+           (I2F)
+           (LDC 1000.0f)
+           (FDIV)
+           (FRETURN)]
+         (asm-expr ^float [^int x] (/ x 1000.0f))))
+  (is (= '[["LOCAL 0: int x"]
+           (ILOAD_0)
+           (I2D)
+           (LDC2_W 1000.0)
+           (DDIV)
+           (DRETURN)]
+         (asm-expr ^double [^int x] (/ x 1000.0))))
+  (is (= '[["LOCAL 0: long x"]
+           (LLOAD_0)
+           (L2F)
+           (LDC 1000.0f)
+           (FDIV)
+           (FRETURN)]
+         (asm-expr ^float [^long x] (/ x 1000.0f))))
+  (is (= '[["LOCAL 0: long x"]
+           (LLOAD_0)
+           (L2D)
+           (LDC2_W 1000.0)
+           (DDIV)
+           (DRETURN)]
+         (asm-expr ^double [^long x] (/ x 1000.0)))))
+
 ;; note: Clojure `/` with integer arguments returns a rational
 (deftest division-with-negative
   ;; integer division with quot & rem

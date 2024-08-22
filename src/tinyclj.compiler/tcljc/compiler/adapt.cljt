@@ -18,11 +18,10 @@
 (def to-clojure-logical 0)
 (def numeric-to-computational 1)
 (def numeric-to-int 2)
-(def numeric-to-floating-point 3)
-(def numeric-to-integral 4)
-(def any-to-identity 5)                ;passes on argument unchanged
-(def reference-to-identity 6)          ;rejects non-reference argument
-(def array-to-identity 7)              ;rejects non-array argument
+(def numeric-to-integral 3)
+(def any-to-identity 4)                ;passes on argument unchanged
+(def reference-to-identity 5)          ;rejects non-reference argument
+(def array-to-identity 6)              ;rejects non-array argument
 
 (defn checked [^int spec ^Expr arg]
   (case spec
@@ -41,27 +40,21 @@
         (tp/computational-of tp arg)
         (x/wrong-type "expect int expression" arg)))
     
-    #_numeric-to-floating-point 3
-    (let [tp (tp/of-expr arg)]
-      (if (tp/numeric? tp)
-        (tp/floating-point-of tp arg)
-        (x/wrong-type "expect float or double expression" arg)))
-    
-    #_numeric-to-integral 4
+    #_numeric-to-integral 3
     (let [tp (tp/of-expr arg)]
       (if (tp/widens-to-long? tp)
         (tp/computational-of tp arg)    ;convert to to int or long
         (x/wrong-type "expect integral expression" arg)))
 
-    #_any-to-identity 5
+    #_any-to-identity 4
     arg
 
-    #_reference-to-identity 6
+    #_reference-to-identity 5
     (if (x/reference? arg)
       arg
       (x/wrong-type "expect reference expression" arg))
 
-    #_reference-to-identity 7
+    #_reference-to-identity 6
     (if (x/array? arg)
       arg
       (x/wrong-type "expect array expression" arg))))

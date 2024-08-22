@@ -78,6 +78,21 @@
        (->> x (.adapt (.primitive-to tp/long)) (.adapt (.primitive-to tp/double)))
        #_else x))))
 
+(def ^:private arith-2-xdiv-float
+  (^FnPrimitiveFn fn [form args x-env compile-io]
+   (let [args (adapt/numeric-2-args adapt/numeric-to-computational form args)
+         tp (if (or (x/type? jb/double (aget args 0))
+                    (x/type? jb/double (aget args 1)))
+              tp/double
+              tp/float)]
+     ;; FIXME... Possibly a very stupid approach.  Inless one of
+     ;; arguments is of type double, there is a *lot* of conversion
+     ;; loss.
+     (xf/arith-2 x-env
+                 (.adapt (.primitive-to tp) (aget args 0))
+                 (.adapt (.primitive-to tp) (aget args 1))
+                 Opcode/IDIV))))
+
 (defn- nary-numeric ^FnPrimitiveFn [^int min-argc ^Expr id ^FnPrimitiveFn pfn]
   (^FnPrimitiveFn fn [form args x-env compile-io]
    (wrong/check-argc-min min-argc form)
@@ -216,7 +231,7 @@
                   x/expr-zero-int 1)
         (put-nary 'xmul (arith-2 adapt/numeric-to-computational Opcode/IMUL)
                   x/expr-one-int 0)
-        (put-nary 'xdiv-float (arith-2 adapt/numeric-to-floating-point Opcode/IDIV)
+        (put-nary 'xdiv-float arith-2-xdiv-float
                   x/expr-one-int 1)
         (put-prim 'xdiv-int arith-2-xdiv-int)
         (put-prim 'xrem (arith-2 adapt/numeric-to-computational Opcode/IREM))
