@@ -216,6 +216,34 @@
   (is (thrown-with-msg? WrongInfo #"undefined symbol"
                         (asm-expr (System/-out)))))
 
+(deftest resolve-using-arguments-test
+  ;; different arity
+  (is (= '[(LDC "foo")
+           (INVOKEVIRTUAL String "toUpperCase"
+                          "()Ljava/lang/String;")
+           (ARETURN)]
+         (asm-expr (String/.toUpperCase "foo"))))
+  (is (= '[(LDC "foo")
+           (LDC "de")
+           (INVOKESTATIC Locale "of" "(Ljava/lang/String;)Ljava/util/Locale;")
+           (INVOKEVIRTUAL String "toUpperCase"
+                          "(Ljava/util/Locale;)Ljava/lang/String;")
+           (ARETURN)]
+         (asm-expr (String/.toUpperCase "foo" (java.util.Locale/of "de")))))
+
+  ;; same arity but different argument types
+  (is (= '[["LOCAL 0: byte x"]
+           (ILOAD_0)
+           (INVOKESTATIC Math "abs" "(I)I")
+           (IRETURN)]
+         (asm-expr [^byte x] (Math/abs (int x)))))
+  (is (= '[["LOCAL 0: byte x"]
+           (ILOAD_0)
+           (I2D)
+           (INVOKESTATIC Math "abs" "(D)D")
+           (DRETURN)]
+         (asm-expr [^byte x] (Math/abs (double x))))))
+
 (deftest invoked-virtual-method-owner-test
   ;; owner is java.lang.String
   (let [exp '[(LDC "foo")
@@ -226,6 +254,7 @@
     (is (= exp (asm-expr (^{:param-tags [_]} String/.toString "foo"))))
     (is (= exp (asm-expr (^{:param-tags [Object]} String/.toString "foo"))))
     (is (= exp (asm-expr (^{:param-tags [String]} String/.toString "foo")))))
+  
   ;; owner is java.lang.Object
   (let [exp '[(LDC "foo")
               (INVOKEVIRTUAL Object "toString" "()Ljava/lang/String;")
@@ -234,7 +263,20 @@
     (is (= exp (asm-expr (Object/.toString "foo"))))
     (is (= exp (asm-expr (^{:param-tags [_]} Object/.toString "foo"))))
     (is (= exp (asm-expr (^{:param-tags [Object]} Object/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [String]} Object/.toString "foo"))))))
+    (is (= exp (asm-expr (^{:param-tags [String]} Object/.toString "foo")))))
+
+  ;; owner is java.lang.String
+  (is (= '[["LOCAL 0: Object obj"]
+           (ALOAD_0)
+           (CHECKCAST String)
+           (INVOKEVIRTUAL String "toString" "()Ljava/lang/String;")
+           (ARETURN)]
+         (asm-expr [^Object obj] (String/.toString obj))))
+  (is (= '[["LOCAL 0: String s"]
+           (ALOAD_0)
+           (INVOKEVIRTUAL String "toString" "()Ljava/lang/String;")
+           (ARETURN)]
+         (asm-expr [^String s] (String/.toString ^Object s)))))
 
 (deftest invoke-virtual-field-test
   (is (= '[[(CLASS Vx [PUBLIC FINAL] "pkg/ns0/R"
