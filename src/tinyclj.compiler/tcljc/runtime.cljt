@@ -58,7 +58,7 @@
     (instance? Class cdx) (describe-class cdx)
     :else (throw (IllegalArgumentException. (str (class cdx))))))
 
-(defn cd-list-of ^List [cdxs]
+(defn- cd-list-of ^List [cdxs]
   (tinyclj.core/map cd-of cdxs))
 
 (def no-param-types (new ClassDesc/1 0))
@@ -119,21 +119,21 @@
 (def clnm-seq 'clojure.lang.ISeq)
 (def clnm-iobj 'clojure.lang.IObj)
 
-(def symbol (ClassDesc/of (name clnm-symbol)))
-(def keyword (ClassDesc/of (name clnm-keyword)))
+(def ^:private symbol (ClassDesc/of (name clnm-symbol)))
+(def ^:private keyword (ClassDesc/of (name clnm-keyword)))
 (def ^:private vector (ClassDesc/of (name clnm-vector)))
 (def map (ClassDesc/of (name clnm-map)))
 (def ^:private set (ClassDesc/of (name clnm-set)))
 (def list (ClassDesc/of (name clnm-list)))
 (def ^:private seq (ClassDesc/of (name clnm-seq)))
-(def pattern (ClassDesc/of "java.util.regex.Pattern"))
-(def iobj (ClassDesc/of (name clnm-iobj)))
+(def ^:private pattern (ClassDesc/of "java.util.regex.Pattern"))
+(def ^:private iobj (ClassDesc/of (name clnm-iobj)))
 
 (def int ConstantDescs/CD_int)
 (def ^:private long ConstantDescs/CD_long)
 (def ^:private float ConstantDescs/CD_float)
 (def ^:private double ConstantDescs/CD_double)
-(def boolean ConstantDescs/CD_boolean)
+(def ^:pricate boolean ConstantDescs/CD_boolean)
 (def ^:private char ConstantDescs/CD_char)
 (def ^:private byte ConstantDescs/CD_byte)
 (def ^:private short ConstantDescs/CD_short)
@@ -143,7 +143,7 @@
 (def ^:private objects (.arrayType object))
 
 (def MethodHandle ConstantDescs/CD_MethodHandle)
-(def MethodHandleArray (.arrayType MethodHandle))
+(def ^:private MethodHandleArray (.arrayType MethodHandle))
 (def ^:private Lookup ConstantDescs/CD_MethodHandles_Lookup)
 (def ^:private MethodType ConstantDescs/CD_MethodType)
 (def ^:private CallSite ConstantDescs/CD_CallSite)
@@ -155,7 +155,6 @@
 (def ^:private Object object)
 (def ^:private ObjectArray (.arrayType Object))
 (def ^:private Class ConstantDescs/CD_Class)
-(def Record (ClassDesc/of "java.lang.Record"))
 (def String ConstantDescs/CD_String)
 (def ^:private Exception ConstantDescs/CD_Exception)
 (def ^:private Function (ClassDesc/of "java.util.function.Function"))
@@ -178,12 +177,12 @@
 (def clnm-static-fn 'tinyclj.lang.StaticFn)
 
 (def IFn (ClassDesc/of (name clnm-ifn)))
-(def AFn (ClassDesc/of (name clnm-abstract-fn)))
+(def ^:private AFn (ClassDesc/of (name clnm-abstract-fn)))
 (def StaticFn (ClassDesc/of (name clnm-static-fn)))
 
 (def name-requires "requires~1")
 
-(defmacro aclass-desc [ptypev]
+(defmacro ^:private aclass-desc [ptypev]
   (assert (vector? ptypev))
   `(doto (new java.lang.constant.ClassDesc/1 ~(count ptypev))
      ~@(map-indexed #(tinyclj.core/list 'aset %1 %2) ptypev)))
@@ -217,7 +216,6 @@
 (def mtd-object-object (mtd Object [Object]))
 (def mtd-object-object-object (mtd Object [Object Object]))
 (def mtd-map-object (mtd map [Object]))
-(def mtd-Object-void (mtd Object []))
 (def mtd-String-void (mtd String []))
 
 ;;; used for coll-literal implementation (e.g. as part of compile-quote):
