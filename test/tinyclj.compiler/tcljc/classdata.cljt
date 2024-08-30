@@ -155,7 +155,7 @@
      java.lang.classfile.instruction.NewReferenceArrayInstruction
      (simple-insn insn (type-name (-> insn .componentType .asSymbol .arrayType)))
      java.lang.classfile.instruction.NewPrimitiveArrayInstruction
-     (simple-insn insn (type-name (-> insn .typeKind .descriptor ClassDesc/ofDescriptor .arrayType)))
+     (simple-insn insn (type-name (-> insn .typeKind .upperBound .arrayType)))
      java.lang.classfile.instruction.NewMultiArrayInstruction
      (list (opcode insn) (type-name (.arrayType insn)) (.dimensions insn))
      

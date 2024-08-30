@@ -244,7 +244,7 @@
 (deftype LdStReceiver [^TypeDescriptor$OfField tp ^String mnm]
   ILdStInstr
   (emit-load [_ xb]
-    (.loadLocal xb TypeKind/ReferenceType (.receiverSlot xb)))
+    (.loadLocal xb TypeKind/REFERENCE (.receiverSlot xb)))
   (emit-store [_ xb binding?]
     (assert binding?)
     (when cfg/enable-local-variables
