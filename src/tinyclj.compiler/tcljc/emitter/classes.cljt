@@ -11,8 +11,7 @@
    [tcljc.javabase :as jb]
    [tcljc.runtime :as rt]
    [tcljc.expr :as x]
-   [tcljc.classfile :as cf]
-   [tcljc.emitter.bytecode :as bytecode])
+   [tcljc.classfile :as cf])
   (:import
    (tcljc.expr Arity Expr Binding BindingRef)
    (clojure.lang Symbol)
@@ -44,8 +43,8 @@
     (when-not (identical? mhd-from mhd-to)
       (let [virtual? (identical? (.kind mhd-from) rt/mhk-virtual)
             access (bit-or (if virtual?
-                             bytecode/acc-virtual
-                             bytecode/acc-static)
+                             cf/acc-method-virtual
+                             cf/acc-method-static)
                            ClassFile/ACC_BRIDGE
                            ClassFile/ACC_VARARGS)
             mtd (cond-> (.invocationType mhd-from)

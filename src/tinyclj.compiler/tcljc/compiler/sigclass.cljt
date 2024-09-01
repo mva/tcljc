@@ -355,7 +355,7 @@
                   (not (omit-name-and-type? [(.invocationName dcsd) mtd]))
                   (.withMethodBody
                    (.invocationName dcsd) mtd
-                   (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_FINAL)
+                   cf/acc-method-virtual
                    (cf/with-xbh [xb]
                      (let [tk (-> (.invocationType dcsd)
                                   (.returnType)

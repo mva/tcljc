@@ -37,10 +37,6 @@
                        DirectMethodHandleDesc Constable)
    (java.lang.invoke TypeDescriptor$OfField)))
 
-(def acc-static (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_STATIC ClassFile/ACC_FINAL))
-(def acc-virtual (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_FINAL))
-
-
 (deftype ReadCounts [^int local ^int incr ^boolean other?])
 (def ^:private rc-local (ReadCounts. 1 0 false))
 (def ^:private rc-other (ReadCounts. 0 0 true))

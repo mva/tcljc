@@ -23,6 +23,9 @@
    (java.util.concurrent ConcurrentHashMap)
    (java.util.function Consumer Function)))
 
+(def acc-method-virtual (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_FINAL))
+(def acc-method-static (bit-or acc-method-virtual ClassFile/ACC_STATIC))
+
 ;;; Constants of this type are always materialized via LDC, even when
 ;;; loaded in other classes.
 (defn constant-loads-as-ldc? ^boolean [^TypeDescriptor$OfField tp]

@@ -130,8 +130,6 @@
                   bref))))]
     (when-some [bref (main-function)]
       (let [main-mtd (rt/mtd-of* rt/void (.arrayType rt/String))
-            flags (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_STATIC
-                          ClassFile/ACC_FINAL)
             xbh (cf/with-xbh [xb]
                   (let [mtd (MethodTypeDesc/of rt/object rt/IFn rt/object)]
                     (-> (cf/ld-insn xb (x/deref-load bref))
@@ -139,7 +137,7 @@
                         (.invokestatic rt/RT "apply" mtd)
                         (.pop)
                         (.return_))))]
-        (.withMethodBody cb "main" main-mtd flags xbh)))))
+        (.withMethodBody cb "main" main-mtd cf/acc-method-static xbh)))))
 
 (defn- builder-capstone ^Consumer [^SegmState segm ^Namespace nmsp]
   (let [requires-xb (cf/with-xbh [xb]
@@ -151,9 +149,7 @@
       (-> (.withFlags cb ClassFile/ACC_PUBLIC)
           (.withSuperclass (segment-cld segm -1))
           (.withMethodBody rt/name-requires rt/mtd-String-void
-                           (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_STATIC
-                                   ClassFile/ACC_FINAL)
-                           requires-xb)
+                           cf/acc-method-static requires-xb)
           (with-main segm)))))
 
 (defn- build-deftype ^ClassDef [^DeftypeDef dtdef]
