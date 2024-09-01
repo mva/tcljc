@@ -550,21 +550,21 @@
                     ann (doto (new Annotation/1 1)
                           (aset 0 (Annotation/of rt/Macro ae)))]
                 (.with b (RuntimeVisibleAnnotationsAttribute/of ann)))))
+          (init-with-const? ^boolean [^BindingRef bref ^Expr init-x]
+            (or (some? (x/root-fn-const init-x))
+                (and (some? init-x) (x/const-value? init-x))
+                (x/alias-ref? bref)))
           (static-flags ^int [^BindingRef bref]
-            (if (x/b-private? bref)
-              ClassFile/ACC_STATIC
-              (bit-or ClassFile/ACC_STATIC ClassFile/ACC_PUBLIC)))
+            (cond-> ClassFile/ACC_STATIC
+              (not (x/b-private? bref))
+              (bit-or ClassFile/ACC_PUBLIC)))
           (field-flags ^int [^BindingRef bref ^Expr init-x]
-            (letfn [(init-with-const? ^boolean []
-                      (or (some? (x/root-fn-const init-x))
-                          (and (some? init-x) (x/const-value? init-x))
-                          (x/alias-ref? bref)))]
-              (bit-or (static-flags bref)
-                      (cond
-                        (x/b-mutable? bref) ClassFile/ACC_VOLATILE
-                        (init-with-const?) ClassFile/ACC_FINAL
-                        :else (bit-or ClassFile/ACC_FINAL
-                                      ClassFile/ACC_TRANSIENT)))))
+            (-> (if (x/b-mutable? bref)
+                  ClassFile/ACC_VOLATILE
+                  (cond-> ClassFile/ACC_FINAL
+                    (not (init-with-const? bref init-x))
+                    (bit-or ClassFile/ACC_TRANSIENT)))
+                (bit-or (static-flags bref))))
           (static-field! ^void [^BindingRef bref ^Expr init-x]
             (let [member-tp (cf/member-tp ^LdStMember (x/deref-load bref))
                   mnm (x/mnm bref)
