@@ -27,8 +27,6 @@
   (is (= ' [["LOCAL 0: int c"]
             (ILOAD_0)
             (I2F)
-            (FCONST_1)
-            (FDIV)
             (POP)
             (ICONST_1)
             (IRETURN)]

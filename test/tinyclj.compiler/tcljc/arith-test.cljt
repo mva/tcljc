@@ -162,3 +162,77 @@
          (asm-expr ^double [^double p ^double q] (rem p q))))
   (is (= '[(LDC2_W -1.0) (DRETURN)] (asm-expr (quot -3.0 2.0))))
   (is (= '[(LDC2_W -1.0) (DRETURN)] (asm-expr (rem -3.0 2.0)))))
+
+
+(deftest add-zero-test
+  (is (= '[["LOCAL 0: int x"] (ILOAD_0) (IRETURN)]
+         (asm-expr [^int x] (+ x 0))))
+  (is (= '[["LOCAL 0: int x"] (ILOAD_0) (IRETURN)]
+         (asm-expr [^int x] (+ 0 x))))
+  
+  (is (= '[["LOCAL 0: long x"] (LLOAD_0) (LRETURN)]
+         (asm-expr [^long x] (+ x 0))))
+  (is (= '[["LOCAL 0: long x"] (LLOAD_0) (LRETURN)]
+         (asm-expr [^long x] (+ 0 x))))
+
+  (is (= '[["LOCAL 0: float x"] (FLOAD_0) (FRETURN)]
+         (asm-expr [^float x] (+ x 0))))
+  (is (= '[["LOCAL 0: float x"] (FLOAD_0) (FRETURN)]
+         (asm-expr [^float x] (+ 0 x))))
+  
+  (is (= '[["LOCAL 0: double x"] (DLOAD_0) (DRETURN)]
+         (asm-expr [^double x] (+ x 0))))
+  (is (= '[["LOCAL 0: double x"] (DLOAD_0) (DRETURN)]
+         (asm-expr [^double x] (+ 0 x)))))
+
+(deftest multiply-by-one-test
+  (is (= '[["LOCAL 0: int x"] (ILOAD_0) (IRETURN)]
+         (asm-expr [^int x] (* x 1))))
+  (is (= '[["LOCAL 0: int x"] (ILOAD_0) (IRETURN)]
+         (asm-expr [^int x] (* 1 x))))
+  
+  (is (= '[["LOCAL 0: long x"] (LLOAD_0) (LRETURN)]
+         (asm-expr [^long x] (* x 1))))
+  (is (= '[["LOCAL 0: long x"] (LLOAD_0) (LRETURN)]
+         (asm-expr [^long x] (* 1 x))))
+
+  (is (= '[["LOCAL 0: float x"] (FLOAD_0) (FRETURN)]
+         (asm-expr [^float x] (* x 1))))
+  (is (= '[["LOCAL 0: float x"] (FLOAD_0) (FRETURN)]
+         (asm-expr [^float x] (* 1 x))))
+  
+  (is (= '[["LOCAL 0: double x"] (DLOAD_0) (DRETURN)]
+         (asm-expr [^double x] (* x 1))))
+  (is (= '[["LOCAL 0: double x"] (DLOAD_0) (DRETURN)]
+         (asm-expr [^double x] (* 1 x)))))
+
+(deftest multiply-by-zero-test
+  (is (= '[["LOCAL 0: int x"] (ICONST_0) (IRETURN)]
+         (asm-expr [^int x] (* x 0))))
+  (is (= '[["LOCAL 0: int x"] (ICONST_0) (IRETURN)]
+         (asm-expr [^int x] (* 0 x))))
+  
+  (is (= '[["LOCAL 0: long x"] (LCONST_0) (LRETURN)]
+         (asm-expr [^long x] (* x 0))))
+  (is (= '[["LOCAL 0: long x"] (LCONST_0) (LRETURN)]
+         (asm-expr [^long x] (* 0 x))))
+
+  (is (= '[["LOCAL 0: float x"] (FCONST_0) (FRETURN)]
+         (asm-expr [^float x] (* x 0))))
+  (is (= '[["LOCAL 0: float x"] (FCONST_0) (FRETURN)]
+         (asm-expr [^float x] (* 0 x))))
+  
+  (is (= '[["LOCAL 0: double x"] (DCONST_0) (DRETURN)]
+         (asm-expr [^double x] (* x 0))))
+  (is (= '[["LOCAL 0: double x"] (DCONST_0) (DRETURN)]
+         (asm-expr [^double x] (* 0 x))))
+
+  ;; the cast may throw, which means the expression cannot be
+  ;; discarded
+  (is (= '[["LOCAL 0: Integer x"]
+           (ALOAD_0)
+           (INVOKEVIRTUAL Integer "intValue" "()I")
+           (POP)
+           (ICONST_0)
+           (IRETURN)]
+         (asm-expr [^Integer x] (* 0 ^int x)))))

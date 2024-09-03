@@ -164,16 +164,11 @@
 (deftest reused-name
   (is (= '[["LOCAL 0: int n"]
            (ILOAD_0)
-           (ICONST_1)
+           (ICONST_2)
            (IMUL)
            (ISTORE_1)
            ["LOCAL 1: int a"]
            (ILOAD_0)
-           (ICONST_2)
-           (IMUL)
-           (ISTORE_2)
-           ["LOCAL 2: int a"]
-           (ILOAD_1)
            (IRETURN)]
          (asm-expr [^int n]
                    (let* [a (* n 1)

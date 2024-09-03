@@ -209,8 +209,6 @@
              [L:0]
              (ILOAD_0)
              (I2F)
-             (FCONST_1)
-             (FDIV)
              (GOTO L:2)
              
              #_catch-any (EXCEPTION_CATCH L:0 L:1 L:1 any) [L:1]
