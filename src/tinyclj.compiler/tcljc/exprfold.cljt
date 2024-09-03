@@ -33,7 +33,7 @@
 (defn pop ^Expr [^Expr arg]        ;returns `arg` if it is a statement
   (letfn [(pop* ^Expr [^Expr arg]
             (Insn. x/flags-no-ln jb/void [arg]
-                   (x/empty-when (.safe-to-discard? arg))
+                   (x/empty-when (x/safe-to-discard? arg))
                    (-> (cf/by-slot-size (x/type arg) Opcode/POP Opcode/POP2)
                        (java.lang.classfile.instruction.StackInstruction/of))))
           (undup ^Expr [^Expr x]

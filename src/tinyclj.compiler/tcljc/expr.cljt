@@ -70,7 +70,7 @@
     (bit-set flags flag-nil-object)))
 
 (definterface __IExpr             ;template for the abstract base type
-  (safe-to-discard? ^boolean [])
+  (safe-to-discard? ^boolean [])  ;no side-effects by *this* operation?
   (with-code #_Expr [^Class tp ^IPersistentVector argv]))
 
 ;; Optional field `form` is only set for expressions compiled from
@@ -165,6 +165,10 @@
   (nth (argv x) i nil))
 (defn first-arg ^Expr [^Expr x]
   (nth-arg x 0))
+
+;;; True if the whole expression `x` does not cause any side-effects.
+(defn safe-to-discard? ^boolean [^Expr x]
+  (and (.safe-to-discard? x) (every? safe-to-discard? (argv x))))
 
 
 ;;; Special type of expressions that interrupt the normal flow of
