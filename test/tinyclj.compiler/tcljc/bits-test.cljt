@@ -260,17 +260,6 @@
   (is (= '[["LOCAL 0: long x"] (LLOAD_0) (LRETURN)]
          (asm-expr [^long x] (bit-shift-left x 0)))))
 
-(deftest bit-and-by-zero-test
-  (is (= '[["LOCAL 0: int x"] (ICONST_0) (IRETURN)]
-         (asm-expr [^int x] (bit-and x 0))))
-  (is (= '[["LOCAL 0: int x"] (ICONST_0) (IRETURN)]
-         (asm-expr [^int x] (bit-and 0 x))))
-  
-  (is (= '[["LOCAL 0: long x"] (LCONST_0) (LRETURN)]
-         (asm-expr [^long x] (bit-and x 0))))
-  (is (= '[["LOCAL 0: long x"] (LCONST_0) (LRETURN)]
-         (asm-expr [^long x] (bit-and 0 x)))))
-
 (deftest bit-or-by-zero-test
   (is (= '[["LOCAL 0: int x"] (ILOAD_0) (IRETURN)]
          (asm-expr [^int x] (bit-or x 0))))

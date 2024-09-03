@@ -81,22 +81,6 @@
 (defn- const-all-bits? ^boolean [^Object c]
   (= (.longValue ^Number c) -1))
 
-(letfn [(collect-side-effects [acc ^Expr x]
-          (if (.safe-to-discard? x)
-            (reduce collect-side-effects acc (x/argv x))
-            (conj acc (pop x))))]
-  (defn- safe-replace-with ^Expr [^Expr x ^Class tp ^Object value]
-    (x/progn* (conj (collect-side-effects [] x) (x/const tp value))))
-  (defn- safe-replace-with-zero
-    (^Expr [^Expr x]
-     (safe-replace-with-zero x (x/type x)))
-    (^Expr [^Expr x ^Class tp]
-     (safe-replace-with x tp (condp jb/same-class? tp
-                               jb/long (Long/valueOf 0)
-                               jb/float (Float/valueOf 0.0f)
-                               jb/double (Double/valueOf 0.0)
-                               #_else (Integer/valueOf 0))))))
-
 ;;; Note: XDIV and XREM can cause an division by zero exception, so
 ;;; flags should provide a line number.
 (defn- arith-2* ^Expr [^long flags ^Class type ^Expr arg0 ^Expr arg1
@@ -135,69 +119,45 @@
                 #_drem 115 (rem a0 a1))))
           
           (const-expr-identity ^Expr [^int bytecode ^Object c ^Expr non-c]
-            (cond
-              (const-zero? c)
-              (case bytecode
-                (#_iadd 96 #_ladd 97 #_fadd 98 #_dadd 99)
-                non-c
-                (#_isub 100 #_lsub 101 #_fsub 102 #_dsub 103)
+            (case bytecode
+              (#_iadd 96 #_ladd 97 #_fadd 98 #_dadd 99)
+              (when (const-zero? c) non-c)
+              (#_isub 100 #_lsub 101 #_fsub 102 #_dsub 103)
+              (when (const-zero? c)
                 (Insn. flags type [non-c] nil ;recover XNEG from XSUB
-                       (OperatorInstruction/of (cf/bc2opc opc 16)))
-                (#_imul 104 #_lmul 105 #_fmul 106 #_dmul 107)
-                (safe-replace-with-zero non-c)
-                #_else nil)
-              
-              (const-one? c)
-              (case bytecode
-                (#_imul 104 #_lmul 105 #_fmul 106 #_dmul 107)
-                non-c
-                #_else nil)
-              
-              :else nil))
-          (expr-const-identity ^Expr [^int bytecode ^Expr non-c ^Object c]
-            (cond
-              (const-zero? c)
-              (case bytecode
-                (#_iadd 96 #_ladd 97 #_fadd 98 #_dadd 99)
-                non-c
-                (#_isub 100 #_lsub 101 #_fsub 102 #_dsub 103)
-                non-c
-                (#_imul 104 #_lmul 105 #_fmul 106 #_dmul 107)
-                (safe-replace-with-zero non-c)
-                #_else nil)
-              
-              (const-one? c)
-              (case bytecode
-                (#_imul 104 #_lmul 105 #_fmul 106 #_dmul 107)
-                non-c
-                (#_idiv 108 #_ldiv 109 #_fdiv 110 #_ddiv 111)
-                non-c
-                (#_irem 112 #_lrem 113 #_frem 114 #_drem 115)
-                (safe-replace-with-zero non-c)
-                #_else nil)
-              
-              :else nil))
+                       (OperatorInstruction/of (cf/bc2opc opc 16))))
+              (#_imul 104 #_lmul 105 #_fmul 106 #_dmul 107)
+              (when (const-one? c) non-c)
+              #_else nil))
+          (expr-const-identity? ^boolean [^int bytecode ^Object c]
+            (case bytecode
+              (, #_iadd 96 #_ladd 97 #_fadd 98 #_dadd 99
+               , #_isub 100 #_lsub 101 #_fsub 102 #_dsub 103) (const-zero? c)
+              (, #_imul 104 #_lmul 105 #_fmul 106 #_dmul 107
+               , #_idiv 108 #_ldiv 109 #_fdiv 110 #_ddiv 111) (const-one? c)
+              #_else false))
           
           (requested-insn ^Expr [^Object const-value]
             (Insn. flags type [arg0 arg1] const-value
                    (OperatorInstruction/of opc)))]
 
-    (if-some [c0 (.const-value arg0)]
-      (if-some [c1 (.const-value arg1)]
-        (let [bytecode (.bytecode opc)]
+    (let [bytecode (.bytecode opc)]
+      (if-some [c0 (.const-value arg0)]
+        (if-some [c1 (.const-value arg1)]
           (-> (case (bit-and bytecode 0x3)
                 #_int 0 (object (arith-int-2 bytecode c0 c1))
                 #_long 1 (object (arith-long-2 bytecode c0 c1))
                 #_float 2 (object (arith-float-2 bytecode c0 c1))
                 #_double 3 (object (arith-double-2 bytecode c0 c1)))
-              (requested-insn)))
-        (or (when-not preserve-structure?
-              (const-expr-identity (.bytecode opc) c0 arg1))
-            (requested-insn nil)))
-      (or (when-not preserve-structure?
-            (when-some [c1 (.const-value arg1)]
-              (expr-const-identity (.bytecode opc) arg0 c1)))
-          (requested-insn nil)))))
+              (requested-insn))
+          (or (when-not preserve-structure?
+                (const-expr-identity bytecode c0 arg1))
+              (requested-insn nil)))
+        (if (and (not preserve-structure?)
+                 (some? (.const-value arg1))
+                 (expr-const-identity? bytecode (.const-value arg1)))
+          arg0
+          (requested-insn nil))))))
 
 (defn arith-2 ^Expr [^long flags ^Expr arg0 ^Expr arg1 ^Opcode base-opc]
   (let [result-tp (x/type arg0)]
@@ -223,74 +183,41 @@
                 #_lor 129 (bit-or a0 a1)
                 #_lxor 131 (bit-xor a0 a1))))
 
-          (const-expr-identity ^Expr [^int bytecode ^Object c ^Expr non-c]
-            (cond
-              (const-zero? c)
-              (case bytecode
-                (#_ishl 120 #_lshl 121 #_ishr 122 #_lshr 123 #_iushr 124 #_lushr 125)
-                (safe-replace-with-zero non-c (x/type arg0))
-                (#_iand 126 #_land 127)
-                (safe-replace-with-zero non-c)
-                (#_ior 128 #_lor 129)
-                non-c
-                (#_ixor 130 #_lxor 131)
-                non-c
-                #_else nil)
-              
-              (const-all-bits? c)
-              (case bytecode
-                (#_ishr 122 #_lshr 123)
-                (safe-replace-with non-c (x/type arg0) c)
-                (#_iand 126 #_land 127)
-                non-c
-                (#_ior 128 #_lor 129)
-                (safe-replace-with non-c (x/type non-c) c)
-                #_else nil)
-              
-              :else nil))
-          (expr-const-identity ^Expr [^int bytecode ^Expr non-c ^Object c]
-            (cond
-              (const-zero? c)
-              (case bytecode
-                (#_ishl 120 #_lshl 121 #_ishr 122 #_lshr 123 #_iushr 124 #_lushr 125)
-                non-c
-                (#_iand 126 #_land 127)
-                (safe-replace-with-zero non-c)
-                (#_ior 128 #_lor 129)
-                non-c
-                (#_ixor 130 #_lxor 131)
-                non-c
-                #_else nil)
-              
-              (const-all-bits? c)
-              (case bytecode
-                (#_iand 126 #_land 127)
-                non-c
-                (#_ior 128 #_lor 129)
-                (safe-replace-with non-c (x/type non-c) c)
-                #_else nil)
-              
-              :else nil))
+          (const-expr-identity? ^boolean [^int bytecode ^Object c]
+            (case bytecode
+              (#_iand 126 #_land 127) (const-all-bits? c)
+              (#_ior 128 #_lor 129 #_ixor 130 #_lxor 131) (const-zero? c)
+              #_else false))
+          (expr-const-identity? ^boolean [^int bytecode ^Object c]
+            (case bytecode
+              (, #_ishl 120 #_lshl 121
+               , #_ishr 122 #_lshr 123
+               , #_iushr 124 #_lushr 125
+               , #_ior 128 #_lor 129
+               , #_ixor 130 #_lxor 131) (const-zero? c)
+              (#_iand 126 #_land 127) (const-all-bits? c)
+              #_else false))
           
           (requested-insn ^Expr [^Object const-value]
             (Insn. x/flags-no-ln type [arg0 arg1] const-value
                    (OperatorInstruction/of opc)))]
     
-          
-    (if-some [c0 (.const-value arg0)]
-      (if-some [c1 (.const-value arg1)]
-        (let [bytecode (.bytecode opc)]
+    (let [bytecode (.bytecode opc)]
+      (if-some [c0 (.const-value arg0)]
+        (if-some [c1 (.const-value arg1)]
           (-> (case (bit-and bytecode 0x1)
                 #_int 0 (object (bits-int-2 bytecode c0 c1))
                 #_long 1 (object (bits-long-2 bytecode c0 c1)))
-              (requested-insn)))
-        (or (when-not preserve-structure?
-              (const-expr-identity (.bytecode opc) c0 arg1))
+              (requested-insn))
+          (if (and (not preserve-structure?)
+                   (const-expr-identity? bytecode c0))
+            arg1
             (requested-insn nil)))
-      (or (when-not preserve-structure?
-            (when-some [c1 (.const-value arg1)]
-              (expr-const-identity (.bytecode opc) arg0 c1)))
-          (requested-insn nil)))))
+        (if (and (not preserve-structure?)
+                 (some? (.const-value arg1))
+                 (expr-const-identity? bytecode (.const-value arg1)))
+          arg0
+          (requested-insn nil))))))
 
 (defn bits-2 ^Expr [^Expr arg0 ^Expr arg1 ^Opcode base-opc]
   (let [result-tp (x/type arg0)]
