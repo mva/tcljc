@@ -104,12 +104,14 @@
       (when-some [display (util/sim-get closes-over (.origin-bref ee))]
         (if-some [ld (.ld-st-instr ee)]
           (.deliver-load ^BindingRef display ld)
-          ;; assume that this is an elided function value represented
-          ;; by a condy
+          ;; Assume that this is an elided function value represented
+          ;; by a condy.  A reify always has a `fn-value-const` of
+          ;; nil, so fall back to `root-bref` in this case.
           (when-some [root-fnc (.root-fnc ee)]
             (.deliver-load ^BindingRef display
-                           (-> (.fn-value-const (.emit-plan root-fnc))
-                               (cf/ld-st-constant)))))))))
+                           (if-some [c (.fn-value-const (.emit-plan root-fnc))]
+                             (cf/ld-st-constant c)
+                             (.deref-load (.root-bref ee))))))))))
 
 (defn static-parameter-env [^FnSpec fspec ^Arity at] ;seq of EnvEntry
   (filter (fn ^boolean [^EnvEntry ee]
