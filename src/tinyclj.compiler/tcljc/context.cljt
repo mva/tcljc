@@ -195,18 +195,21 @@
 ;; namespace part refers to a known namespace, then the simple name
 ;; must exist -- an error is signaled otherwise.  Nil is returned if
 ;; the namespace part is unknown.
-(letfn [(lookup-global* [^Ctx ctx ^String ns ^String nm]
-          (let [resolved-ns-nm (.valAt (.get-ns-alias-map ctx) ns ns)]
-            (if (.equals (.ns-str ctx) resolved-ns-nm)
-              (or (.valAt (.get-globals ctx) nm nil) ;same as for (nil? ns)
-                  (wrong/unresolved-nmsp-sym resolved-ns-nm (symbol ns nm)))
-              (when-some [publics (.valAt (.get-known-ns ctx) resolved-ns-nm nil)]
-                (or (.valAt ^IPersistentMap publics nm nil)
-                    (wrong/unresolved-nmsp-sym resolved-ns-nm (symbol ns nm)))))))]
-  (defn lookup-sname-global ^BindingRef [^Symbol nm ^Ctx ctx]
-    (.valAt (.get-globals ctx) (name nm) nil))
-  (defn lookup-qname-global ^BindingRef [^Symbol nm ^Ctx ctx]
-    (lookup-global* ctx (namespace nm) (name nm))))
+(defn lookup-sname-global ^BindingRef [^Symbol sname ^Ctx ctx]
+  (.valAt (.get-globals ctx) (name sname) nil))
+(defn lookup-qname-global ^BindingRef [^Symbol qname ^Ctx ctx]
+  (let [ns (namespace qname)
+        nm (name qname)
+        resolved-ns-nm (.valAt (.get-ns-alias-map ctx) ns ns)]
+    (if (.equals (.ns-str ctx) resolved-ns-nm)
+      (or (.valAt (.get-globals ctx) nm nil) ;same as for (nil? ns)
+          (wrong/unresolved-nmsp-sym resolved-ns-nm (symbol ns nm)))
+      (when-some [publics (.valAt (.get-known-ns ctx) resolved-ns-nm nil)]
+        (or (.valAt ^IPersistentMap publics nm nil)
+            (or #_(when-some [tp (-> (symbol nil (str resolved-ns-nm "." nm))
+                                     (lookup-type ctx))]
+                    (x/const jb/Class tp))
+                (wrong/unresolved-nmsp-sym resolved-ns-nm (symbol ns nm))))))))
 
 (defn put-global ^BindingRef [^String nm ^BindingRef x ^Ctx ctx]
   (.put-global ctx nm x))
