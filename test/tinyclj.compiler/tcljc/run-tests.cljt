@@ -19,7 +19,7 @@
 
           namespace-test fn-test itf-fn-test variadic-test macro-test
           deftype-test record-test set-test definterface-test closure-test
-          line-test letfn-test reify-test require-test
+          line-test letfn-test reify-test require-test main-test
 
           rtiow-nocore-test)
    
@@ -78,6 +78,7 @@
     tcljc.letfn-test
     tcljc.reify-test
     tcljc.require-test
+    tcljc.main-test
 
     tcljc.rtiow-nocore-test])
 

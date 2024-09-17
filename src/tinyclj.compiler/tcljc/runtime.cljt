@@ -139,6 +139,12 @@
 (def ^:private short ConstantDescs/CD_short)
 (def void ConstantDescs/CD_void)
 
+(defn slot-count ^int [^ClassDesc cd]
+  (cond
+    (= cd void) 0
+    (or (= cd long) (= cd double)) 2
+    :else 1))
+
 (def object ConstantDescs/CD_Object)
 (def ^:private objects (.arrayType object))
 

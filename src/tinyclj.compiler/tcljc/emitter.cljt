@@ -24,7 +24,7 @@
    [tinyclj.string :as str])
   (:import
    (tcljc.classfile ClassDef)
-   (tcljc.expr FnCode DeftypeDef MethodDef)
+   (tcljc.expr FnCode DeftypeDef MethodDef Arity)
    (tcljc.io BuildIO NmspIO CompileIO NmspBuilder Msg)
    (tcljc.compiler DelayedMacroFn)
    (tcljc.emitter.namespace Namespace)
@@ -127,17 +127,47 @@
             (let [globals (.get-globals (.ctx segm))]
               (when-some [bref (get globals "-main" nil)]
                 (when (some? (x/root-fn-form bref))
-                  bref))))]
+                  bref))))
+          (arity-methods-take-receiver? ^boolean [^FnForm fn-form]
+            (-> (.!fnc fn-form) .emit-plan .invoke-arity-with-self?))
+          (static-string-args-arity ^Arity [^FnForm fn-form]
+            (when-not (arity-methods-take-receiver? fn-form)
+              (when-some [at (x/fn-at fn-form 1)]
+                (when (->> (if (.variadic? at)
+                             Object/1
+                             (x/at-parameter-type at 0))
+                           (jb/jvm-assignable-to? String/1))
+                  at))))
+          
+          (invoke-arity-directly ^Consumer [^FnForm fn-form ^Arity at]
+            (cf/with-xbh [xb]
+              (let [mhd (-> (.!fnc fn-form)
+                            (.arity-code (.at-idx at))
+                            .load-mh-ext)
+                    rt-slots (-> (.invocationType mhd)
+                                 (.returnType)
+                                 (rt/slot-count))]
+                (cond-> (-> xb (.aload 0) (cf/invoke mhd))
+                  (= rt-slots 1) (.pop)
+                  (= rt-slots 2) (.pop2)
+                  true (.return_)))))
+          (invoke-via-apply ^Consumer [^BindingRef bref]
+            (cf/with-xbh [xb]
+              (let [mtd (MethodTypeDesc/of rt/object rt/IFn rt/object)]
+                (-> (cf/ld-insn xb (x/deref-load bref))
+                    (.aload 0)
+                    (.invokestatic rt/RT "apply" mtd)
+                    (.pop)
+                    (.return_)))))]
     (when-some [bref (main-function)]
-      (let [main-mtd (rt/mtd-of* rt/void (.arrayType rt/String))
-            xbh (cf/with-xbh [xb]
-                  (let [mtd (MethodTypeDesc/of rt/object rt/IFn rt/object)]
-                    (-> (cf/ld-insn xb (x/deref-load bref))
-                        (.aload 0)
-                        (.invokestatic rt/RT "apply" mtd)
-                        (.pop)
-                        (.return_))))]
-        (.withMethodBody cb "main" main-mtd cf/acc-method-static xbh)))))
+      (->> (if-some [fn-form (x/callable-root-fn-form bref)]
+             (if-some [at (static-string-args-arity fn-form)]
+               (invoke-arity-directly fn-form at)
+               (invoke-via-apply bref))
+             (invoke-via-apply bref))
+           (.withMethodBody cb "main"
+                            (rt/mtd-of* rt/void (.arrayType rt/String))
+                            cf/acc-method-static)))))
 
 (defn- builder-capstone ^Consumer [^SegmState segm ^Namespace nmsp]
   (let [requires-xb (cf/with-xbh [xb]
