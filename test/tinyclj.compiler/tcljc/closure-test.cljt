@@ -10,7 +10,7 @@
             [tinyclj.alpha.ptest :refer :all]))
 
 (deftest adder
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(FIELD [PUBLIC STATIC FINAL TRANSIENT]
                     "five" "Ljava/lang/Object;")]
             [(FIELD [PUBLIC STATIC FINAL TRANSIENT]
@@ -43,7 +43,7 @@
              (PUTSTATIC . "seven" "Ljava/lang/Object;")
              
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
@@ -122,7 +122,7 @@
                  (def seven ((adder 4) 3))]))))
 
 (deftest nested
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(FIELD [PUBLIC STATIC FINAL TRANSIENT]
                     "five0" "I")]
             [(FIELD [PUBLIC STATIC FINAL TRANSIENT]
@@ -179,7 +179,7 @@
              (PUTSTATIC . "five2" "Ljava/lang/Object;")
              
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
@@ -379,7 +379,7 @@
                  (def five2 (((n2 5))))]))))
 
 (deftest over-let
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(FIELD [PUBLIC STATIC FINAL TRANSIENT] "f" "Lpkg/ns0/f;")]
             
             [(METHOD [PUBLIC STATIC FINAL] "g" "()Ltinyclj/lang/StaticFn;")
@@ -404,7 +404,7 @@
              (PUTSTATIC . "f" "Lpkg/ns0/f;")
              
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
@@ -477,7 +477,7 @@
                              (f)))])))) ;should translate to GETSTATIC+INVOKEVIRTUAL
 
 (deftest over-rename
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "f" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "f~0" "()Ljava/lang/Object;"]]])
@@ -493,7 +493,7 @@
              (LDC "pkg.ns0")
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]]
@@ -505,7 +505,7 @@
                                (g'))))]))))
 
 (deftest over-rename-global
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             
             [(METHOD [PUBLIC STATIC FINAL] "g" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
@@ -527,7 +527,7 @@
              (LDC "pkg.ns0")
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]]
@@ -539,12 +539,12 @@
                                (g'))))]))))
 
 ;; (deftest over-rename-extern
-;;   (is (= '[[(CLASS Vx [PUBLIC] "pkg/exp/___" nil "pkg/exp/_10")
+;;   (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
 ;;             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
 ;;              (LDC "tinyclj.core")
 ;;              (ARETURN)]]
            
-;;            [(CLASS Vx [PUBLIC] "pkg/exp/_10")
+;;            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/_10")
 ;;             (LDC "pkg.exp")
 ;;             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
             
@@ -556,12 +556,12 @@
 ;;              (ACONST_NULL)
 ;;              (ARETURN)]]
            
-;;            [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+;;            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
 ;;             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
 ;;              (LDC "pkg.exp,tinyclj.core")
 ;;              (ARETURN)]]
            
-;;            [(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+;;            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
 ;;             (LDC "pkg.ns0")
 ;;             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
 ;;             (LDC ___)

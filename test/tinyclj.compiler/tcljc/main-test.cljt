@@ -10,7 +10,7 @@
             [tinyclj.alpha.ptest :refer :all]))
 
 (deftest main-void-no-arguments
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~0" "()V"]]])
@@ -24,7 +24,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -40,7 +40,7 @@
 
 
 (deftest main-void-strings
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~1" "([Ljava/lang/String;)V"]]])
@@ -55,7 +55,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -68,7 +68,7 @@
                  (def -main (fn -main ^void [^String/1 args] nil))]))))
 
 (deftest main-int-strings
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~1" "([Ljava/lang/String;)I"]]])
@@ -84,7 +84,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -98,7 +98,7 @@
                  (def -main (fn -main ^int [^String/1 args] 0))]))))
 
 (deftest main-long-strings
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~1" "([Ljava/lang/String;)J"]]])
@@ -114,7 +114,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -129,7 +129,7 @@
 
 
 (deftest main-void-objects
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~1" "([Ljava/lang/Object;)V"]]])
@@ -144,7 +144,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -157,7 +157,7 @@
                  (def -main (fn -main ^void [^Object/1 args] nil))]))))
 
 (deftest main-void-vararg-objects
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~1" "([Ljava/lang/Object;)V"]]])
@@ -172,7 +172,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -185,7 +185,7 @@
                  (def -main (fn -main ^void [& ^Object/1 args] nil))]))))
 
 (deftest main-void-variadic
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "-main" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "-main~1" "([Ljava/lang/Object;)V"]]])
@@ -208,7 +208,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]
@@ -283,7 +283,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;J)V")
              (ARETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(FIELD [PUBLIC STATIC FINAL TRANSIENT] "-main" "Lpkg/ns0/-main;")]
             
             [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
@@ -297,7 +297,7 @@
              (PUTSTATIC . "-main" "Lpkg/ns0/-main;")
              (RETURN)]]
            
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]

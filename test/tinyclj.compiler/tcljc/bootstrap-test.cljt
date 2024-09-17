@@ -17,19 +17,19 @@
   (is (not (jb/in-short? (inc Short/MAX_VALUE)))))
 
 (deftest empty-namespace-test
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
              (LDC "pkg.ns0")
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.ns0)]))))
 
 (deftest static-init-test-dot
-  (is (= '[[(CLASS Vx [PUBLIC] "tinyclj/core/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "tinyclj/core/_10")
             [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
              (LDC "tinyclj.core")
              (INVOKESTATIC RT "createNamespace"
@@ -43,7 +43,7 @@
              (LDC "tinyclj.core._10")
              (INVOKESTATIC RT "markCoreInitialization" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "tinyclj/core/___" nil "tinyclj/core/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "tinyclj/core/___" nil "tinyclj/core/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "")
              (ARETURN)]]]
@@ -51,7 +51,7 @@
                  (. tinyclj.lang.RT (setCoreLookup (. java.lang.invoke.MethodHandles (lookup))))]))))
 
 (deftest static-init-test-sugar
-  (is (= '[[(CLASS Vx [PUBLIC] "tinyclj/core/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "tinyclj/core/_10")
             [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
              (LDC "tinyclj.core")
              (INVOKESTATIC RT "createNamespace"
@@ -65,7 +65,7 @@
              (LDC "tinyclj.core._10")
              (INVOKESTATIC RT "markCoreInitialization" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "tinyclj/core/___" nil "tinyclj/core/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "tinyclj/core/___" nil "tinyclj/core/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "")
              (ARETURN)]]]
@@ -73,7 +73,7 @@
                  (tinyclj.lang.RT/setCoreLookup (java.lang.invoke.MethodHandles/lookup))]))))
 
 (deftest static-method-wrapper
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "cons" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "rcons~2"
@@ -92,7 +92,7 @@
              (LDC "pkg.ns0")
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]]
@@ -101,7 +101,7 @@
                                 (clojure.lang.RT/cons x seq)))]))))
 
 (deftest static-method-wrapper-elided
-  (is (= '[[(CLASS Vx [PUBLIC] "pkg/ns0/_10")
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
             
             [(METHOD [PUBLIC STATIC FINAL] "cons" "()Ltinyclj/lang/StaticFn;")
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
@@ -113,7 +113,7 @@
              (LDC "pkg.ns0")
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
-           [(CLASS Vx [PUBLIC] "pkg/ns0/___" nil "pkg/ns0/_10")
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
             [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]]

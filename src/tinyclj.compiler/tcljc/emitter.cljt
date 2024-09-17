@@ -42,6 +42,7 @@
 (def first-segm-id 10)
 (def capstone-class-name "___")
 (def segment-class-prefix "_") ;followed by number: not parsed as symbol if empty
+(def segment-class-flags (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_ABSTRACT))
 
 
 (deftype SegmState [^Ctx ctx
@@ -49,7 +50,7 @@
                     
                     ^int segm-id
                     ^ClassDesc segm-cld
-                    ^IPersistentVector tlfv ;of TopLevelForm
+                    ^IPersistentVector tlfv     ;of TopLevelForm
                     ^ArrayDeque !delayed-macros ;shared across SegmState
                     
                     fn-class-futv])     ;vector of Future
@@ -116,7 +117,7 @@
           (bytecode/emit-global-b cb segm-cld global-b))
         (doseq [^FnSpec fspec (.fn-specs tlf)]
           (.fn-methods (-> fspec .fn-form .!fnc .emit-plan) cb)))
-      (-> (.withFlags cb ClassFile/ACC_PUBLIC)
+      (-> (.withFlags cb segment-class-flags)
           (.withMethodBody ConstantDescs/CLASS_INIT_NAME ConstantDescs/MTD_void
                            (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_STATIC)
                            (cf/with-xbh [xb]
@@ -176,7 +177,7 @@
                                 (str/join "," (sort (.req-strs nmsp))))]
                         (-> xb (.loadConstant s) (.areturn))))]
     (cf/with-cbh [cb]
-      (-> (.withFlags cb ClassFile/ACC_PUBLIC)
+      (-> (.withFlags cb segment-class-flags)
           (.withSuperclass (segment-cld segm -1))
           (.withMethodBody rt/name-requires rt/mtd-String-void
                            cf/acc-method-static requires-xb)

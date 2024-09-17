@@ -17,7 +17,7 @@
    (cf/with-cbh [cb]
      (let [mtd (MethodTypeDesc/of ConstantDescs/CD_MethodHandles_Lookup)]
        (-> (cf/with-version cb)
-           (.withFlags ClassFile/ACC_PUBLIC)
+           (.withFlags (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_ABSTRACT))
            (.withMethodBody
             "beachheadLookup" mtd
             (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_STATIC)
