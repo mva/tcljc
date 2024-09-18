@@ -42,13 +42,12 @@
                                      ^DirectMethodHandleDesc mhd-to]
     (when-not (identical? mhd-from mhd-to)
       (let [virtual? (identical? (.kind mhd-from) rt/mhk-virtual)
-            access (bit-or (if virtual?
-                             cf/acc-method-virtual
-                             cf/acc-method-static)
-                           ClassFile/ACC_BRIDGE
-                           ClassFile/ACC_VARARGS)
+            flags (bit-or ClassFile/ACC_BRIDGE ClassFile/ACC_VARARGS
+                          ClassFile/ACC_SYNTHETIC (if virtual?
+                                                    cf/acc-method-virtual
+                                                    cf/acc-method-static))
             mtd (cond-> (.invocationType mhd-from)
                   virtual? (.dropParameterTypes 0 1))]
-        (.withMethodBody cb (.methodName mhd-from) mtd access
+        (.withMethodBody cb (.methodName mhd-from) mtd flags
                          (cf/with-xbh [xb]
                            (bridge-body xb virtual? mtd mhd-to)))))))

@@ -168,7 +168,8 @@
              (invoke-via-apply bref))
            (.withMethodBody cb "main"
                             (rt/mtd-of* rt/void (.arrayType rt/String))
-                            cf/acc-method-static)))))
+                            (bit-or cf/acc-method-static
+                                    ClassFile/ACC_SYNTHETIC))))))
 
 (defn- builder-capstone ^Consumer [^SegmState segm ^Namespace nmsp]
   (let [requires-xb (cf/with-xbh [xb]

@@ -68,7 +68,7 @@
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "loop~3" "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"]]])
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "loop~3" "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "loop~3" "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object &form"]
              #_["LOCAL 1: Object &env"]
              #_["LOCAL 2: Object[] decl"]
@@ -99,7 +99,7 @@
                    [[STATIC . "my-fn~3"
                      "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"]]])
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "my-fn~3"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "my-fn~3"
                      "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              (ALOAD_0)
              (ALOAD_1)
@@ -142,7 +142,7 @@
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "my-defn~4" "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"]]])
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "my-defn~4" "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "my-defn~4" "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object &form"]
              #_["LOCAL 1: Object &env"]
              #_["LOCAL 2: Object name"]

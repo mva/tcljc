@@ -29,7 +29,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (INVOKESTATIC _10 "-main" "()Ltinyclj/lang/StaticFn;")
              (ALOAD_0)
              (INVOKESTATIC RT "apply" "(Lclojure/lang/IFn;Ljava/lang/Object;)Ljava/lang/Object;")
@@ -60,7 +60,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (ALOAD_0)
              (INVOKESTATIC _10 "-main~1" "([Ljava/lang/String;)V")
              (RETURN)]]]
@@ -89,7 +89,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (ALOAD_0)
              (INVOKESTATIC _10 "-main~1" "([Ljava/lang/String;)I")
              (POP)
@@ -119,7 +119,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (ALOAD_0)
              (INVOKESTATIC _10 "-main~1" "([Ljava/lang/String;)J")
              (POP2)
@@ -149,7 +149,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (ALOAD_0)
              (INVOKESTATIC _10 "-main~1" "([Ljava/lang/Object;)V")
              (RETURN)]]]
@@ -177,7 +177,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (ALOAD_0)
              (INVOKESTATIC _10 "-main~1" "([Ljava/lang/Object;)V")
              (RETURN)]]]
@@ -191,7 +191,7 @@
                    [[STATIC . "-main~1" "([Ljava/lang/Object;)V"]]])
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "-main~1"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "-main~1"
                      "([Ljava/lang/Object;)V")
              (ALOAD_0)
              (INVOKESTATIC ArraySeq "create"
@@ -213,7 +213,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (ALOAD_0)
              (INVOKESTATIC _10 "-main~1" "([Ljava/lang/Object;)V")
              (RETURN)]]]
@@ -302,7 +302,7 @@
              (LDC "tinyclj.core")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL] "main" "([Ljava/lang/String;)V")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "main" "([Ljava/lang/String;)V")
              (GETSTATIC _10 "-main" "Lpkg/ns0/-main;")
              (ALOAD_0)
              (INVOKESTATIC RT "apply" "(Lclojure/lang/IFn;Ljava/lang/Object;)Ljava/lang/Object;")

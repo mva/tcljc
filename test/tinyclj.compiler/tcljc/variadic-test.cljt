@@ -601,7 +601,7 @@
                    [[STATIC . "callee-gets-iseq~1"
                      "([Ljava/lang/Object;)Ljava/lang/Object;"]]])
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "callee-gets-iseq~1"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "callee-gets-iseq~1"
                      "([Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object[] items"]
              (ALOAD_0)
@@ -638,7 +638,7 @@
                    [[STATIC . "callee-gets-iseq~2"
                      "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"]]])
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "callee-gets-iseq~2"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "callee-gets-iseq~2"
                      "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object item"]
              #_["LOCAL 1: Object[] items"]
@@ -684,7 +684,7 @@
              ["LOCAL 0: Object item"]
              (ACONST_NULL)
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "callee-gets-iseq~2"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "callee-gets-iseq~2"
                      "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object item"]
              #_["LOCAL 1: Object[] items"]
@@ -738,7 +738,7 @@
              ["LOCAL 0: Object x"]
              (ACONST_NULL)
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "and~2"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "and~2"
                      "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object x"]
              #_["LOCAL 1: Object[] next"]
@@ -789,7 +789,7 @@
              (INVOKESTATIC . "f$callee-gets-iseq~1" "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              (ARETURN)]
             
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "f$callee-gets-iseq~1" "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "f$callee-gets-iseq~1" "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object x"]
              #_["LOCAL 1: Object[] items"]
              (ALOAD_0)
@@ -845,7 +845,7 @@
            [(CLASS Vx [PUBLIC FINAL] "pkg/ns0/f$callee-gets-iseq" nil "tinyclj/lang/AFnMh")
             [(FIELD [PRIVATE FINAL] "a" "Ljava/lang/Object;")]
             
-            [(METHOD [PUBLIC FINAL BRIDGE VARARGS] "fn1"
+            [(METHOD [PUBLIC FINAL BRIDGE VARARGS SYNTHETIC] "fn1"
                      "([Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: f$callee-gets-iseq callee-gets-iseq"]
              #_["LOCAL 1: Object[] items"]
@@ -922,7 +922,7 @@
              (LDC [:bsm-static-fn "_" "Ltinyclj/lang/StaticFn;"
                    [[STATIC . "concat~3" "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"]]])
              (ARETURN)]
-            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS] "concat~3"
+            [(METHOD [PUBLIC STATIC FINAL BRIDGE VARARGS SYNTHETIC] "concat~3"
                      "(Ljava/lang/Object;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
              #_["LOCAL 0: Object x"]
              #_["LOCAL 1: Object y"]
