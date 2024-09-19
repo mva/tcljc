@@ -55,14 +55,15 @@
 
 (def wait-cyclic-ms (* 5 1000l))
 
-(def java-lang-classes
-  [Boolean Byte Character Class ClassLoader Compiler Double Enum
-   Float InheritableThreadLocal Integer Long Math Number Object
+(def java-base-classes              ;almost all from package java.lang
+  [Boolean Byte Character Class ClassLoader #_clojure.lang.Compiler Double
+   Enum Float InheritableThreadLocal Integer Long Math Number Object
    Package Process ProcessBuilder Runtime RuntimePermission
    Short StackTraceElement StrictMath String
    #_StringBuffer StringBuilder System Thread ThreadGroup ThreadLocal
    Throwable Void Appendable CharSequence Cloneable Comparable
-   Iterable Readable Runnable Callable BigInteger BigDecimal
+   Iterable Readable Runnable java.util.concurrent.Callable
+   BigInteger BigDecimal
              
    ArithmeticException ArrayIndexOutOfBoundsException
    ArrayStoreException ClassCastException ClassNotFoundException

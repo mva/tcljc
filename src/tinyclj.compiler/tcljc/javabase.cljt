@@ -130,10 +130,10 @@
 
 (def jvm-imports
   (let [m (java.util.HashMap.)]
-    ;; by default, import certain java.lang.* classes using their
-    ;; short name; references using the long name are resolved on
-    ;; demand and refer to the same JVM-level class instance
-    (doseq [^Class cl cfg/java-lang-classes]
+    ;; by default, import certain java.base classes using their short
+    ;; name; references using the long name are resolved on demand and
+    ;; refer to the same JVM-level class instance
+    (doseq [^Class cl cfg/java-base-classes]
       (.put m (import-symbol-short cl) cl))
     
     ;; pseudo-import of primitive types types by their lower-case Java
