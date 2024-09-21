@@ -274,7 +274,7 @@
               (.return_ (TypeKind/from (.tpd field)))))
         
         (kw-instr ^CodeBuilder [^CodeBuilder xb ^FieldDef fdef]
-          (rt/load-constant xb (keyword nil (.mnm fdef))))
+          (rt/load-as-constant xb (keyword nil (.mnm fdef))))
         (conv-to-field ^CodeBuilder [^CodeBuilder xb ^FieldDef fdef]
           (let [tpd (.tpd fdef)]
             (cond

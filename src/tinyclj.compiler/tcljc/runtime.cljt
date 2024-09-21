@@ -311,7 +311,7 @@
   (if x jb/jvm-int-one jb/jvm-int-zero))
 
 (defn loadable-entry ^LoadableConstantEntry [^ConstantPoolBuilder cpb
-                                              ^Object c]
+                                             ^Object c]
   (letfn [(type-desc-meta ^ClassDesc [^Object c]
             (cond
               (symbol? c) symbol
@@ -364,8 +364,11 @@
         (.constantDynamicEntry cpb bsm nat))
       (entry-nometa c))))
 
-(defn load-constant ^CodeBuilder [^CodeBuilder xb ^Object c]
+;;; Convert the quotable entity `qtbl` into something that can be
+;;; loaded as a constant, then emit the LDC instruction (or something
+;;; equivalent) for it.
+(defn load-as-constant ^CodeBuilder [^CodeBuilder xb ^Object qtbl]
   (cond
-    (instance? ConstantDesc c) (.loadConstant xb ^ConstantDesc c)
-    (instance? LoadableConstantEntry c) (.ldc xb ^LoadableConstantEntry c)
-    :else (recur xb (loadable-entry (.constantPool xb) c))))
+    (instance? ConstantDesc qtbl) (.loadConstant xb ^ConstantDesc qtbl)
+    (instance? LoadableConstantEntry qtbl) (.ldc xb ^LoadableConstantEntry qtbl)
+    :else (recur xb (loadable-entry (.constantPool xb) qtbl))))

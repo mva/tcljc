@@ -464,9 +464,9 @@
     ;; In particular, it is known how functions are emitted as methods
     ;; and how their arities are invoked.
     #_(prn :expr-insns (class x))
-    (if-some [c (.const-value x)]
+    (if-some [qtbl (.const-value x)]
       (cond-> xb
-        (not (x/expr-empty? x)) (rt/load-constant c))
+        (not (x/expr-empty? x)) (rt/load-as-constant qtbl))
       (do
         ;; This line covers the arguments, which may overwrite it.
         ;; The instruction is emitted at the end and should repeat its
@@ -602,11 +602,11 @@
                                     (alias-annotation bref)))))]
               (.withField cb mnm member-tp fbh)))
           (lazy-const! ^void [^BindingRef bref ^TypeDescriptor$OfField member-tp
-                              const]
+                              qtbl]
             (let [mnm (x/mnm bref)
                   mtd (rt/mtd-of member-tp [])
                   xbh (cf/with-xbh [xb]
-                        (-> (rt/load-constant xb const)
+                        (-> (rt/load-as-constant xb qtbl)
                             (.areturn)))
                   mbh (cf/with-mbh [mb]
                         (macro-annotation mb bref)
