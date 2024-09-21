@@ -176,7 +176,7 @@
                       (let [s (if (nmsp/core-lib? nmsp)
                                 "" ;suppress internal details of core lib
                                 (str/join "," (sort (.req-strs nmsp))))]
-                        (-> xb (.loadConstant s) (.areturn))))]
+                        (-> xb (.ldc s) (.areturn))))]
     (cf/with-cbh [cb]
       (-> (.withFlags cb segment-class-flags)
           (.withSuperclass (segment-cld segm -1))

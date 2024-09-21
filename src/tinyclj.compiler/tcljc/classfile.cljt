@@ -381,7 +381,7 @@
               (.aload xb 0)
               (doseq [param-ld param-lds]
                 (ld-insn xb param-ld))
-              (doseq [const dflt-consts]
+              (doseq [^ConstantDesc const dflt-consts]
                 (.loadConstant xb const))
               (.invokespecial xb this-class ConstantDescs/INIT_NAME
                               (parameter-mtd rt/void [] primary-param-lds))
@@ -459,7 +459,7 @@
               (let [start-false (.newLabel xb)]
                 (if (zero? ^int k)
                   (.branch xb Opcode/IFNE start-false)
-                  (-> (.loadConstant xb k)
+                  (-> (.loadConstant xb ^int k)
                       (.branch Opcode/IF_ICMPNE start-false)))
                 (-> (label+return xb nil v)
                     (label+return start-false default))))

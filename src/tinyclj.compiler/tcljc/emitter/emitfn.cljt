@@ -148,7 +148,7 @@
          rt/bsm-static-fn rt/dcd-default-name rt/StaticFn
          ^ConstantDesc/1 mh-array)))
     (fn-value-instr [this xb bref-mapper]
-      (.loadConstant xb (.fn-value-const this)))
+      (.ldc xb (.fn-value-const this)))
     (fn-patch-instr [_ xb bref-mapper bref]
       xb)
 
@@ -224,12 +224,12 @@
 (defn- dmh-method ^void [^ClassBuilder cb ^ArityCode/1 aca]
   (let [aca (x/aca-by-n aca)
         xbh (cf/with-xbh [xb]
-              (-> (.loadConstant xb (object (alength aca)))
+              (-> (.loadConstant xb (alength aca))
                   (.anewarray rt/MethodHandle))
               (dotimes [i (alength aca)]
                 (-> (.dup xb)
-                    (.loadConstant (object i))
-                    (.loadConstant (.load-mh-ext (aget aca i)))
+                    (.loadConstant i)
+                    (.ldc ^ConstantDesc (.load-mh-ext (aget aca i)))
                     (.aastore)))
               (.areturn xb))]
     (.withMethodBody cb rt/name-dmh-method rt/mtd-dmh-method
@@ -348,7 +348,7 @@
             (cf/ld-insn xb (.apply bref-mapper (.origin-bref ee))))
           (.invokestatic xb this-class rt/name-factory-method
                          (ee-mtd this-class ees)))
-        (.loadConstant xb (.fn-value-const this))))
+        (.ldc xb (.fn-value-const this))))
     (fn-patch-instr [_ xb bref-mapper bref]
       (when-some [patched-ees (seq (patched-entries fspec))]
         (cf/ld-insn xb (x/deref-load bref))
