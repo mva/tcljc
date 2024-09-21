@@ -42,6 +42,12 @@
   (when (and receiver? (zero? (count x)))
     (wrong/syntax "expect at least receiver parameter" x)))
 
+(defn- parse-opts [s]
+  (loop [opts {} [k v & rs :as s] s]
+    (if (keyword? k)
+      (recur (assoc opts k v) rs)
+      [opts s])))
+
 ;;; ------------------------------------------------------------------------
 
 (defn- hinted? ^boolean [sig]
@@ -135,9 +141,9 @@
         tp)
       no-hint)))
 
-(defn itf-class-def ^ClassDef [^String pkg-name ^IPersistentMap imports
-                               [_ if-nm & methods :as form]]
-  (letfn [(method-sig ^MethodTypeDesc [msig]
+(defn itf-class-def ^ClassDef [^Ctx ctx form]
+  (letfn [(method-sig ^MethodTypeDesc [^String pkg-name ^IPersistentMap imports
+                                       msig]
             (loop [acc []
                    [p :as params] (seq msig)]
               (cond
@@ -162,7 +168,11 @@
                 (let [tp (tag-desc-of pkg-name imports p false rt/object)]
                   (recur (conj acc tp) (next params))))))
 
-
+          (lookup-interface ^ClassDesc [^Symbol sym]
+            (if-some [tp (ctx/lookup-type sym ctx)]
+              (-> tp (sig/ensure-interface) (rt/describe-class))
+              (wrong/class-not-found sym)))
+          
           (method-cbh ^Consumer [[mname msig & methodr]]
             (wrong/ensure-simple-sym mname)
             (ensure-parameters msig false)
@@ -176,15 +186,18 @@
                                         ClassFile/ACC_ABSTRACT)
                           (and (>= (count msig) 2) (= '& (peek (pop msig))))
                           (bit-or ClassFile/ACC_VARARGS))
-                  mtd (method-sig msig)]
+                  mtd (method-sig (ctx/this-ns ctx) (.get-imports ctx) msig)]
               (cf/with-cbh [cb]
                 (.withMethod cb mnm mtd flags (cf/with-mbh [mb] nil)))))]
     
-    (let [if-nm (wrong/ensure-simple-sym if-nm)]
-      (cf/class-def (ClassDesc/of pkg-name (name if-nm))
+    (let [[_ itf-nm & opts+sigs] form
+          [opts methods] (parse-opts opts+sigs)
+          itf-nm (wrong/ensure-simple-sym itf-nm)]
+      (cf/class-def (ClassDesc/of (ctx/this-ns ctx) (name itf-nm))
                     (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_INTERFACE
                             ClassFile/ACC_ABSTRACT)
-                    () nil [] (mapv method-cbh methods)))))
+                    (mapv lookup-interface (:extends opts))
+                    nil [] (mapv method-cbh methods)))))
 
 ;;; ------------------------------------------------------------------------
 

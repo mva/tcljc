@@ -44,8 +44,8 @@
     (^int method1 [x])
     (^Bar method2 [^Baz b ^Quux q]))"
   {:added "1.2"} ;; Present since 1.2, but made public in 1.5.
-  [name & sigs]
-  `(do (definterface* ~name ~@sigs)
+  [name & opts+sigs]
+  `(do (definterface* ~name ~@opts+sigs)
        (import* ~(symbol (str *ns* "." name)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;; reify/deftype ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

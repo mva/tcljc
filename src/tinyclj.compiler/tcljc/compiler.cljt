@@ -1041,7 +1041,7 @@
        
        (definterface*-form [form]
          (let [ctx (ensure-global (.ctx env) form)
-               cdef (sigclass/itf-class-def (ctx/this-ns ctx) (.get-imports ctx) form)
+               cdef (sigclass/itf-class-def ctx form)
                cl (.send-to-emit (.compile-io ctx) io/req-define-class cdef)]
            x/expr-empty))
 
