@@ -108,19 +108,18 @@
 
 ;;; ------------------------------------------------------------------------
 
-(defn- tag-desc-of ^ClassDesc [^String pkg-name ^IPersistentMap imports
-                               form ^boolean void? ^ClassDesc no-hint]
+(defn- tag-desc-of ^ClassDesc [^Ctx ctx form ^boolean void? ^ClassDesc no-hint]
   (letfn [(get-cld ^ClassDesc [^String x]
             (try
               (ClassDesc/of x)
               (catch IllegalArgumentException _
                 (wrong/syntax "invalid class name" x))))
           (symbol-class-desc ^ClassDesc [^Symbol x]
-            (or (some-> (get imports x nil) (rt/describe-class))
+            (or (some-> (get (.get-imports ctx) x nil) (rt/describe-class))
                 (let [nm (name x)
                       nm (if (str/includes? nm ".")
                            nm
-                           (str pkg-name "." nm))]
+                           (str (ctx/this-ns ctx) "." nm))]
                   (get-cld nm))))
           (as-class-desc ^ClassDesc [x]
             ;; used by definterface to accept class names without
@@ -142,18 +141,17 @@
       no-hint)))
 
 (defn itf-class-def ^ClassDef [^Ctx ctx form]
-  (letfn [(method-sig ^MethodTypeDesc [^String pkg-name ^IPersistentMap imports
-                                       msig]
+  (letfn [(method-sig ^MethodTypeDesc [msig]
             (loop [acc []
                    [p :as params] (seq msig)]
               (cond
                 (nil? params)
-                (-> (tag-desc-of pkg-name imports msig true rt/object)
+                (-> (tag-desc-of ctx msig true rt/object)
                     (rt/mtd-of acc))
              
                 (= p '&)
                 (let [p (sig/ensure-parameter (second params))
-                      tp (tag-desc-of pkg-name imports p false nil)
+                      tp (tag-desc-of ctx p false nil)
                       tp (cond
                            (nil? tp)
                            (wrong/syntax "method cannot have rest parameter")
@@ -165,7 +163,7 @@
                     (recur (conj acc tp) nil))) ;VARARGS flag is set by caller
 
                 :else
-                (let [tp (tag-desc-of pkg-name imports p false rt/object)]
+                (let [tp (tag-desc-of ctx p false rt/object)]
                   (recur (conj acc tp) (next params))))))
 
           (lookup-interface ^ClassDesc [^Symbol sym]
@@ -186,7 +184,7 @@
                                         ClassFile/ACC_ABSTRACT)
                           (and (>= (count msig) 2) (= '& (peek (pop msig))))
                           (bit-or ClassFile/ACC_VARARGS))
-                  mtd (method-sig (ctx/this-ns ctx) (.get-imports ctx) msig)]
+                  mtd (method-sig msig)]
               (cf/with-cbh [cb]
                 (.withMethod cb mnm mtd flags (cf/with-mbh [mb] nil)))))]
     
@@ -323,8 +321,7 @@
                               (cf/parameter-mtd rt/void [] primary-param-lds))
               (.areturn)))]
   
-  (defn eph-dtp-class-def ^ClassDef [^String pkg-name ^IPersistentMap imports
-                                     ^ClassDesc this-class field-sig
+  (defn eph-dtp-class-def ^ClassDef [^ClassDesc this-class field-sig
                                      ^Supers supers
                                      ^IPersistentSet omit-name-and-type?
                                      ^boolean abstract? ^Ctx ctx]
@@ -423,7 +420,7 @@
 
             eph-field (fn ^FieldDef [nm]
                         ;; mirrors `field-bref` below
-                        (let [tpd (tag-desc-of pkg-name imports nm false rt/object)
+                        (let [tpd (tag-desc-of ctx nm false rt/object)
                               mnm (cfg/munge-name nm)]
                           (cf/field-def mnm tpd (field-flags nm java-record?)
                                         (pass-to-super? nm))))

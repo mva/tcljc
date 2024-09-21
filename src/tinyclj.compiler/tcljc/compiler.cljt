@@ -941,9 +941,7 @@
                this-class (ClassDesc/of (name binary-sym))
                supers (sigclass/super-classes (:implements opts) field-sig ctx)
                abstract? (boolean (:abstract opts))
-               cdef (sigclass/eph-dtp-class-def (ctx/this-ns ctx)
-                                                (.get-imports ctx) this-class
-                                                field-sig supers #{}
+               cdef (sigclass/eph-dtp-class-def this-class field-sig supers #{}
                                                 abstract? ctx)
                
                ;; Construct ephemeral type instance that is only valid
@@ -964,9 +962,7 @@
                  cdef
                  ;; rebuild the ephemeral class, omitting any method
                  ;; definitions that are provided as part of `mdefs`
-                 (sigclass/eph-dtp-class-def (ctx/this-ns ctx)
-                                             (.get-imports ctx) this-class
-                                             field-sig supers
+                 (sigclass/eph-dtp-class-def this-class field-sig supers
                                              (name-and-type-set mdefs)
                                              abstract? ctx))
                (DeftypeDef. field-brefs mdefs))))
