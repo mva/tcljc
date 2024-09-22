@@ -59,19 +59,20 @@ public final class Literal {
   }
 
   public static IPersistentList list(Object... init) {
-    if (init.length == 0) {
-      return PersistentList.EMPTY;
-    } else {
-      return PersistentList.create(java.util.Arrays.asList(init));
+    return listOfRange(init, 0, init.length);
+  }
+
+  public static IPersistentList listOfRange(Object[] init, int from, int to) {
+    // see PersistentList.create()
+    IPersistentList ret = PersistentList.EMPTY;
+    for(int i = to-1; i >= from; i--) {
+      ret = (IPersistentList)ret.cons(init[i]);
     }
+    return ret;
   }
 
   public static IPersistentList listOfList(List init) { // called from reader
-    if (init.size() == 0) {
-      return PersistentList.EMPTY;
-    } else {
-      return PersistentList.create(init);
-    }
+    return PersistentList.create(init);
   }
 
   public static Pattern re_pattern(String pattern) {
