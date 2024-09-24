@@ -638,7 +638,8 @@
       (instance? clojure.lang.Var name) (.toSymbol ^clojure.lang.Var name)
       (instance? clojure.lang.Keyword name) (.sym ^clojure.lang.Keyword name)
       :else (throw (IllegalArgumentException. "no conversion to symbol"))))
-  (^clojure.lang.Symbol [ns name] (clojure.lang.Symbol/intern ns name)))
+  (^clojure.lang.Symbol [^String ns ^String name]
+   (clojure.lang.Symbol/intern ns name)))
 
 (defn gensym
   "Returns a new symbol with a unique name. If a prefix string is
@@ -659,7 +660,8 @@
    (cond (keyword? name) name
          (symbol? name) (clojure.lang.Keyword/intern ^clojure.lang.Symbol name)
          (string? name) (clojure.lang.Keyword/intern ^String name)))
-  (^clojure.lang.Keyword [ns name] (clojure.lang.Keyword/intern ns name)))
+  (^clojure.lang.Keyword [^String ns ^String name]
+   (clojure.lang.Keyword/intern ns name)))
 
 (defn find-keyword
   "Returns a Keyword with the given namespace and name if one already
