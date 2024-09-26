@@ -6,7 +6,7 @@
 ;; the terms of this license.
 ;; You must not remove this notice, or any other, from this software.
 (ns tcljc.dot-form-test
-  (:require [tcljc.bootstrap :refer [asm-expr call-expr
+  (:require [tcljc.bootstrap :refer [asm-expr call-expr nmsp
                                      is-asm is-asm* is-error]]
             [tinyclj.alpha.ptest :refer :all]))
 
@@ -425,3 +425,44 @@
          ;; Awkward: IPersistentVector does not implement java.util.List!
          (asm-expr [^java.lang.invoke.MethodHandle mh ^Object x]
                    (.invokeWithArguments mh [nil x])))))
+
+(deftest invokevirtual-on-enum-value-test
+  (is (= '[(GETSTATIC Opcode "DUP" "Ljava/lang/classfile/Opcode;")
+           (INVOKEVIRTUAL Opcode "bytecode" "()I")
+           (GETSTATIC Opcode "SWAP" "Ljava/lang/classfile/Opcode;")
+           (INVOKEVIRTUAL Opcode "bytecode" "()I")
+           (IF_ICMPGE L:0)
+           (ICONST_1)
+           (IRETURN)
+           [L:0]
+           (ICONST_0)
+           (IRETURN)]
+         (asm-expr (< (.bytecode java.lang.classfile.Opcode/DUP)
+                      (.bytecode java.lang.classfile.Opcode/SWAP)))))
+
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
+            [(FIELD [PUBLIC STATIC FINAL TRANSIENT] "x" "Z")]
+            
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (GETSTATIC Opcode "DUP" "Ljava/lang/classfile/Opcode;")
+             (INVOKEVIRTUAL Opcode "bytecode" "()I")
+             (GETSTATIC Opcode "SWAP" "Ljava/lang/classfile/Opcode;")
+             (INVOKEVIRTUAL Opcode "bytecode" "()I")
+             (IF_ICMPGE L:0)
+             (ICONST_1)
+             (GOTO L:1)
+             [L:0]
+             (ICONST_0)
+             [L:1]
+             (PUTSTATIC . "x" "Z")
+             (RETURN)]]
+           
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (import* 'java.lang.classfile.Opcode)
+                 (def x (< (.bytecode Opcode/DUP) (.bytecode Opcode/SWAP)))]))))

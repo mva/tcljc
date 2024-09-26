@@ -17,7 +17,7 @@
   (:import
    (tcljc.classfile CHR ILdStInstr ClassDef)
    (clojure.lang Symbol Keyword ISeq IPersistentVector)
-   (java.lang.classfile TypeKind Opcode Instruction FieldModel
+   (java.lang.classfile TypeKind Opcode Opcode$Kind Instruction FieldModel
                         ClassFile ClassBuilder CodeBuilder
                         ClassHierarchyResolver$ClassHierarchyInfo)
    (java.lang.classfile.instruction ConstantInstruction FieldInstruction)
@@ -437,8 +437,10 @@
                ^Instruction instr]
   Expr
   (safe-to-discard? [this]
-    (or (some? (.const-value ^Expr this))
-        (< (-> instr .opcode .bytecode) ClassFile/IALOAD)))
+    (let [k (-> instr .opcode .kind)]
+      (or (some? (.const-value ^Expr this))
+          (identical? Opcode$Kind/LOAD k)
+          (identical? Opcode$Kind/CONSTANT k))))
   (with-code [this tp argv]
     (Insn. (flags-of this) tp argv (.const-value this) instr)))
 
@@ -450,8 +452,9 @@
   (instance? Insn x))
 
 (defn dup? ^boolean [^Expr x]
-  (and (insn? x)
-       (cf/between ClassFile/DUP (-> ^Insn x .instr .opcode) ClassFile/SWAP)))
+  (and (insn? x) (<= #_Opcode/DUP 89
+                     (-> ^Insn x .instr .opcode .bytecode)
+                     #_Opcode/DUP2_X2 94)))
 (defn dup ^Insn [^Class tp]
   (insn* flags-no-ln tp []
          (-> (cf/by-slot-size tp Opcode/DUP Opcode/DUP2)

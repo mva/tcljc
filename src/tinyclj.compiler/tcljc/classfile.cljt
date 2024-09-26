@@ -50,10 +50,6 @@
   (^Opcode [^Opcode base-opcode ^int delta]
    (aget bytecode2opcode (+ (.bytecode base-opcode) delta))))
 
-(defn between ^boolean [^int start-incl ^Opcode opc ^int end-excl]
-  (let [bytecode (.bytecode opc)]
-    (and (<= start-incl bytecode) (< bytecode end-excl))))
-
 (defn by-slot-size ^Opcode [^Class tp ^Opcode if-slot-1 ^Opcode if-slot-2]
   (condp identical? tp
     Long/TYPE if-slot-2
