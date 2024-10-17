@@ -16,7 +16,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -26,7 +26,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns1/___" nil "pkg/ns1/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.ns0)
@@ -42,7 +42,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -54,7 +54,7 @@
              (INVOKESTATIC RT "ensureInitialized" "(Ljava/lang/Class;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns1/___" nil "pkg/ns1/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)
@@ -72,7 +72,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -87,7 +87,7 @@
              (INVOKESTATIC RT "ensureInitialized" "(Ljava/lang/Class;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns1/___" nil "pkg/ns1/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
 
@@ -107,7 +107,7 @@
                 (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
                 (RETURN)]]
               [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-               [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+               [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
                 (LDC "tinyclj.core")
                 (ARETURN)]]
               
@@ -122,7 +122,7 @@
                 (INVOKESTATIC RT "ensureInitialized" "(Ljava/lang/Class;)V")
                 (RETURN)]]
               [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-               [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+               [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
                 (LDC "pkg.exp,tinyclj.core")
                 (ARETURN)]]]]
     (is (= exp (nmsp '[(ns pkg.exp)
@@ -175,7 +175,7 @@
 
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -195,7 +195,7 @@
              
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)
@@ -223,7 +223,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -268,7 +268,7 @@
              
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)
@@ -300,7 +300,7 @@
              (PUTSTATIC . "src" "Ljava/lang/String;")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -320,7 +320,7 @@
              (INVOKESTATIC RT "ensureInitialized" "(Ljava/lang/Class;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)
@@ -351,7 +351,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -371,7 +371,7 @@
              (INVOKESTATIC RT "ensureInitialized" "(Ljava/lang/Class;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)
@@ -444,7 +444,7 @@
              (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -503,7 +503,7 @@
              (PUTSTATIC . "t-3" "Lpkg/exp/T;")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)
@@ -564,7 +564,7 @@
              (RETURN)]]
            
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/exp/___" nil "pkg/exp/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "tinyclj.core")
              (ARETURN)]]
            
@@ -603,7 +603,7 @@
              (PUTSTATIC . "h-3" "I")
              (RETURN)]]
            [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
-            [(METHOD [PUBLIC STATIC FINAL] "requires~1" "()Ljava/lang/String;")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
              (LDC "pkg.exp,tinyclj.core")
              (ARETURN)]]]
          (nmsp '[(ns pkg.exp)

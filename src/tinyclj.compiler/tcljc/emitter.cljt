@@ -181,7 +181,8 @@
       (-> (.withFlags cb segment-class-flags)
           (.withSuperclass (segment-cld segm -1))
           (.withMethodBody rt/name-requires rt/mtd-String-void
-                           cf/acc-method-static requires-xb)
+                           (bit-or cf/acc-method-static ClassFile/ACC_SYNTHETIC)
+                           requires-xb)
           (with-main segm)))))
 
 (defn- build-deftype ^ClassDef [^DeftypeDef dtdef]
