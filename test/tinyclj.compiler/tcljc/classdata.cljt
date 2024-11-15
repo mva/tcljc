@@ -350,9 +350,10 @@
                                   (mapv type-name itfs)))
                           '(nil "java/lang/Object" nil))))
 
+        (attribute-symbol ^Symbol [^Attribute attr]
+          (symbol nil (-> attr .attributeName .stringValue)))
         (rt-vis-annotations [^RuntimeVisibleAnnotationsAttribute attr]
-          (list* (symbol nil (.attributeName attr))
-                 (map annotation (.annotations attr))))
+          (list* (attribute-symbol attr) (map annotation (.annotations attr))))
         (method-element [elem]
           (switch-on-type
            elem
@@ -395,12 +396,10 @@
            nil
            
            java.lang.classfile.attribute.ConstantValueAttribute
-           (list (symbol nil (.attributeName elem))
-                 (constant-desc (.constant elem) nil))
+           (list (attribute-symbol elem) (constant-desc (.constant elem) nil))
 
            java.lang.classfile.attribute.SignatureAttribute
-           (list (symbol nil (.attributeName elem))
-                 (.stringValue (.signature elem)))
+           (list (attribute-symbol elem) (.stringValue (.signature elem)))
 
            RuntimeVisibleAnnotationsAttribute
            (rt-vis-annotations elem)))
