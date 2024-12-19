@@ -112,11 +112,11 @@
   IAdaptPath
   (apply-to-instr [_ x]
     (if-some [tc (or (tp/argument-conversion (x/type x) to-tp)
-                     (when (and (jb/same-class? jb/int to-tp)
+                     (when (and (jb/primitive? to-tp)
                                 (or (x/character? x) (x/boolean? x)))
                        ;; char to int is rejected by language, but ok
                        ;; for emitted code
-                       (.primitive-to tp/int)))]
+                       (.primitive-to (tp/of to-tp))))]
       (.adapt tc x)
       (throw (IllegalStateException. (str "to " to-tp " <- x " (x/type x))))))
   (after [this before]

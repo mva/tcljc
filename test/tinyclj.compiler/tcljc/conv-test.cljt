@@ -476,13 +476,15 @@
   (is-asm (double true) [(DCONST_1) (DRETURN)])
   (is-asm (double false) [(DCONST_0) (DRETURN)]))
 
-(deftest boolean-to-int-conversion-in-if-test
+(deftest boolean-to-integer-conversion-in-if-test
   (is (= '[(ICONST_0) (IRETURN)]
          (asm-expr ^int []
                    (if true 0 (int false)))))
   (is (= '[["LOCAL 0: boolean x"] (ICONST_0) (IRETURN)]
          (asm-expr ^int [^boolean x]
-                   (if true 0 (int x))))))
+                   (if true 0 (int x)))))
+  (is (= '[(LCONST_0) (LRETURN)]
+         (asm-expr (if true 0l (int false))))))
 
 
 (deftest void-conversion-assign
