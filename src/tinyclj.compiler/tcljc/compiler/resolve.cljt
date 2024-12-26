@@ -219,7 +219,7 @@
         (abstract-method? ^boolean [^Method m]
           (Modifier/isAbstract (.getModifiers m)))]
   (defn itf-methods [^Class itf]
-    (let [ms (.getDeclaredMethods itf)]
+    (let [ms (.getMethods itf)]
       (if (functional-itf? itf)
         (let [abs-ms (->> (filter abstract-method? ms)
                           (remove object-method?))]

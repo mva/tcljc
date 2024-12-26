@@ -265,3 +265,27 @@
                (.accept (^java.util.function.Consumer fn* ^void [^int s]
                          nil)
                         "foo")]))))
+
+;;; BinaryOperator picks up is single abstract method from its base
+;;; interface BiFunction.
+(deftest binary-operator-test
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "BinaryOperator~2"
+                     "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
+             ["LOCAL 0: Object x"]
+             ["LOCAL 1: Object y"]
+             (ACONST_NULL)
+             (ARETURN)]
+            
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (RETURN)]]
+           
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1"
+                     "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (^java.util.function.BinaryOperator fn* [x y] nil)]))))
