@@ -2701,7 +2701,7 @@
        (loop [~i 0]
          (when (< ~i n#)
            ~@body
-           (recur (inc ~i)))))))        ;unchecked-int
+           (recur (inc ~i)))))))        ;unchecked-inc
 
 (defn map
   "Returns a lazy sequence consisting of the result of applying f to
@@ -3200,7 +3200,7 @@
                            needrec (steppair 0)
                            subform (steppair 1)
                            recform-chunk 
-                             `(recur ~seq- ~chunk- ~count- (inc ~i-)) ;unchecked-int
+                             `(recur ~seq- ~chunk- ~count- (inc ~i-)) ;unchecked-inc
                            steppair-chunk (step recform-chunk (nnext exprs))
                            subform-chunk (steppair-chunk 1)]
                        [true
@@ -3275,7 +3275,7 @@
        (loop [~i 0]
          (when (< ~i n#)
            ~@body
-           (recur (inc ~i)))))))        ;unchecked-int
+           (recur (inc ~i)))))))        ;unchecked-inc
 
 #_(defn into
   "Returns a new coll consisting of to-coll with all of the items of
