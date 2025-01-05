@@ -135,16 +135,25 @@
 (defn- parse-number [^String s]   ;see matchNumber in LispReader.java 
   (letfn [(unsupported-big-int []
             (wrong "BigInt values are not supported"))
+          (out-of-range-long [^BigInteger bn]
+            (wrong (str "value out of range for long: " bn)))
+          (parse-big-integer ^BigInteger [^Matcher m ^String n ^int radix]
+            (cond-> (BigInteger. n radix)
+              (= "-" (.group m 1)) (.negate)))
+          (to-smallest-integer [^BigInteger bn]
+            (cond
+              (< (.bitLength bn) 32) (object (.intValue bn))
+              (< (.bitLength bn) 64) (object (.longValue bn))
+              :else (out-of-range-long bn)))
           (parse-int [^Matcher m ^String n ^int radix]
-            (let [bn (cond-> (BigInteger. n radix)
-                       (= "-" (.group m 1)) (.negate))
+            (let [bn (parse-big-integer m n radix)
                   x (.group m 8)]
               (if (some? x)
                 (case (.charAt x 0)
                   \N (unsupported-big-int)
                   (\l \L) (if (< (.bitLength bn) 64)
                             (object (.longValue bn))
-                            (wrong (str "value out of range for long: " bn)))
+                            (out-of-range-long bn))
                   #_else (wrong (str "unsupported number suffix: " x)))
                 (if (< (.bitLength bn) 32)
                   (object (.intValue bn))
@@ -157,7 +166,8 @@
                 (if-some [n (.group m 5)]
                   (parse-int m n 8)
                   (if-some [n (.group m 7)]
-                    (parse-int m n (Integer/parseInt (.group m 6)))
+                    (-> (parse-big-integer m n (Integer/parseInt (.group m 6)))
+                        (to-smallest-integer))
                     (wrong "invalid integer number:" (.group m)))))))
 
           (unsupported-big-decimal []

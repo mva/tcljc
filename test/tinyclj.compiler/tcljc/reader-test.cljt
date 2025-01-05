@@ -125,7 +125,32 @@
   (is (= (object -8) (read1 "-010")))
   (is (= (object -8) (read1 "-8r10")))
   (is (= (object -16) (read1 "-0x10")))
-  (is (= (object -16) (read1 "-16r10"))))
+  (is (= (object -16) (read1 "-16r10")))
+  
+  ;; radix 2 at int/long threshold
+  (is (.equals (Integer/valueOf Integer/MAX_VALUE)
+               (read1 "2r01111111111111111111111111111111")))
+  (is (.equals (Long/valueOf (+ 1l Integer/MAX_VALUE))
+               (read1 "2r10000000000000000000000000000000")))
+  (is (.equals (Long/valueOf Long/MAX_VALUE)
+               (read1 "2r0111111111111111111111111111111111111111111111111111111111111111")))
+  
+  ;; radix 16 at int/long threshold
+  (is (.equals (Integer/valueOf Integer/MAX_VALUE)
+               (read1 "16r7fffffff")))
+  (is (.equals (Long/valueOf (+ 1l Integer/MAX_VALUE))
+               (read1 "16r80000000")))
+  (is (.equals (Long/valueOf Long/MAX_VALUE)
+               (read1 "16r7fffffffffffffff")))
+
+  ;; radix 36 tests ending with one of [NlL]
+  (is (.equals (Integer/valueOf 23) (read1 "36rN")))
+  (is (.equals (Integer/valueOf 21) (read1 "36rl")))
+  (is (.equals (Integer/valueOf 21) (read1 "36rL")))
+  (is (.equals (Integer/valueOf (+ (* 0 36) 21)) (read1 "36r0l")))
+  (is (.equals (Integer/valueOf (+ (* 1 36) 21)) (read1 "36r1l")))
+  (is (.equals (Integer/valueOf (+ (* 21 36) 21)) (read1 "36rll")))
+  (is (.equals (Integer/valueOf (+ (* 35 36) 21)) (read1 "36rzl"))))
 
 (deftest float-value-test
   (is (.equals (Double/valueOf 0.123) (read1 "0.123")))
