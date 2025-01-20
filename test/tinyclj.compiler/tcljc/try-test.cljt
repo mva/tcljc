@@ -512,3 +512,38 @@
                           "foo"
                           (catch Exception _ (f) nil)
                           (catch Throwable _ (f) nil)))]))))
+
+(deftest try-finally-around-no-return-body
+  (is (= '[[L:0]
+           (GOTO L:0)
+           (EXCEPTION_CATCH L:0 L:1 L:1 any)
+           [L:1]
+           (GETSTATIC System "out" "Ljava/io/PrintStream;")
+           (LDC "Finally...")
+           (INVOKEVIRTUAL PrintStream "println" "(Ljava/lang/String;)V")
+           (ATHROW)]
+         (asm-expr (try
+                     (loop* [] (recur))
+                     (finally
+                       (.println System/out "Finally..."))))))
+  
+  (is (= '[(NEW FileInputStream)
+           (DUP)
+           (LDC "foo")
+           (INVOKESPECIAL FileInputStream "<init>" "(Ljava/lang/String;)V")
+           (ASTORE_0)
+           ["LOCAL 0: FileInputStream out"]
+           [L:0]
+           (GOTO L:0)
+           (EXCEPTION_CATCH L:0 L:1 L:1 any)
+           [L:1]
+           (ALOAD_0)
+           (INVOKEVIRTUAL FileInputStream "close" "()V")
+           (ATHROW)]
+         (asm-expr ^Object []
+                   (let* [out (java.io.FileInputStream. "foo")]
+                     (try
+                       (loop* [] (recur))
+                       (finally
+                         (.close out))))))))
+

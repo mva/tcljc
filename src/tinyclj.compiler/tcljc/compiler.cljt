@@ -110,7 +110,7 @@
 
 (deftype AdaptForPath [^Class to-tp]
   IAdaptPath
-  (apply-to-instr [_ x]
+  (apply-to-returning-instr [_ x]
     (if-some [tc (or (tp/argument-conversion (x/type x) to-tp)
                      (when (and (jb/primitive? to-tp)
                                 (or (x/character? x) (x/boolean? x)))

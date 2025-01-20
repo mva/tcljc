@@ -51,9 +51,9 @@
                     (or (x/recur? x) (x/throw? x))
                     (x/with-code x x/no-return (vec a))
                     (zero? (x/arg-count x))
-                    (.apply-to-instr adpt-res x)
+                    (x/apply-to-instr adpt-res x)
                     :else
-                    (.apply-to-instr adpt-res (x/with-code x (vec a))))))))
+                    (x/apply-to-instr adpt-res (x/with-code x (vec a))))))))
           (trace-paths ^Expr/1 [^Expr x ^int dstart ^int dend ^IAdaptPath adpt-res]
             (let [argv (x/argv x)
                   a (new Expr/1 (count argv))
@@ -124,7 +124,7 @@
                           (aset (dec n) finally))]
                   (if (x/returns? finally)
                     (->> (x/with-code x (returning-type x a 0 -1) (vec a))
-                         (.apply-to-instr adpt-res))
+                         (x/apply-to-instr adpt-res))
                     (x/with-code x x/no-return (vec a)))))))
           (trace-loop-body ^Expr [^LoopBody x]
             (let [adpt-paths (.after adpt-res (.adpt-paths x))
@@ -151,7 +151,7 @@
 
 (def ^:private adpt-return-from-method  ;terminating adapter
   (reify IAdaptPath
-    (apply-to-instr [_ x]
+    (apply-to-returning-instr [_ x]
       (x/insn* (x/flags-of x) x/no-return [x]
                (-> (TypeKind/from (x/type x))
                    (java.lang.classfile.instruction.ReturnInstruction/of))))

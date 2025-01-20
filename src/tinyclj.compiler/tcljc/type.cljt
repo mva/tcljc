@@ -315,7 +315,7 @@
 
 (deftype AdaptCoerce [^Class to-tp]
   IAdaptPath
-  (apply-to-instr [_ x]
+  (apply-to-returning-instr [_ x]
     (coerce* x to-tp))
   (after [this before]
     (if (and (jb/void? to-tp) (.safe-instructions? before))

@@ -190,12 +190,12 @@
 ;;; navigate into the expression's structure.  The result is again
 ;;; treated as opaque, but it can be non-returning.
 (definterface IAdaptPath
-  (apply-to-instr ^Expr [^Expr x])
+  (apply-to-returning-instr ^Expr [^Expr x]) ;pre: `x` returns
   (after ^IAdaptPath [^IAdaptPath before])
   (safe-instructions? ^boolean []))     ;emitted code never throws
 (def adpt-identity
   (reify IAdaptPath
-    (apply-to-instr [_ x]
+    (apply-to-returning-instr [_ x]
       x)
     (after [_ before]
       before)
@@ -203,14 +203,15 @@
       true)
     (toString [_]
       "identity")))
+(defn apply-to-instr ^Expr [^IAdaptPath adpt ^Expr x]
+  (if (returns? x)
+    (.apply-to-returning-instr adpt x)
+    x))
 
 (deftype AdaptComposition [^IAdaptPath adpt-after ^IAdaptPath adpt-before]
   IAdaptPath
-  (apply-to-instr [_ x]
-    (let [x (.apply-to-instr adpt-before x)]
-      (if (returns? x)
-        (.apply-to-instr adpt-after x)
-        x)))
+  (apply-to-returning-instr [_ x]
+    (->> x (apply-to-instr adpt-before) (apply-to-instr adpt-after)))
   (after [this before]
     (let [x (.after adpt-before before)]
       (if (identical? x adpt-before)
@@ -221,7 +222,7 @@
   (toString [_]
     (str adpt-after " ∘ " adpt-before)))
 (defn adpt-comp ^IAdaptPath [^IAdaptPath adpt-after
-                               ^IAdaptPath adpt-before]
+                             ^IAdaptPath adpt-before]
   (if (identical? adpt-identity adpt-before)
     adpt-after
     (AdaptComposition. adpt-after adpt-before)))
