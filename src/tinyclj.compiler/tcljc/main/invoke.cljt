@@ -109,7 +109,7 @@
               :error (term/error s)
               :success (term/success s)
               :other (term/highlight s)
-              nil (term/dim s)))]
+              :no-result (term/dim s)))]
     (loop [acc (str (if (invokes-successful? resultv)
                       (term/success "###")
                       (term/error "###"))
