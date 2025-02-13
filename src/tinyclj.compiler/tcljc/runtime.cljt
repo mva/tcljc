@@ -46,7 +46,12 @@
     jb/jvm-null
     (.get (.describeConstable x))))
 (defn describe-class ^ClassDesc [^Class tp]
-  ^ClassDesc (.get (.describeConstable tp)))
+  (.get (.describeConstable tp)))
+(defn describe-class* ^ClassDesc/1 [^Class/1 atp]
+  (let [a (new ClassDesc/1 (alength atp))]
+    (dotimes [i (alength a)]
+      (aset a i (describe-class (aget atp i))))
+    a))
 
 
 ;;; Return the class descriptor to which classes, field types,
@@ -90,15 +95,12 @@
     (MethodHandleDesc/ofField (field-kind f) (owner-desc owner) (.getName f)
                               (describe-class (.getType f))))
   (defn mhd-of-method ^DirectMethodHandleDesc [^Class owner ^Method m]
-    (let [desc (-> (mtd-of (.getReturnType m) (.getParameterTypes m))
-                   (.descriptorString))]
-      (MethodHandleDesc/of (method-kind m owner) (owner-desc owner)
-                           (.getName m) desc)))
+    (let [mtd (mtd-of (.getReturnType m) (.getParameterTypes m))]
+      (MethodHandleDesc/ofMethod (method-kind m owner) (owner-desc owner)
+                                 (.getName m) mtd)))
   (defn mhd-of-constructor ^DirectMethodHandleDesc [^Class owner ^Constructor c]
-    (let [desc (-> (mtd-of ConstantDescs/CD_void (.getParameterTypes c))
-                   (.descriptorString))]
-      (MethodHandleDesc/of mhk-constructor (owner-desc owner)
-                           ConstantDescs/INIT_NAME desc))))
+    (MethodHandleDesc/ofConstructor (owner-desc owner)
+                                    (describe-class* (.getParameterTypes c)))))
 
 
 (def object-constructor
