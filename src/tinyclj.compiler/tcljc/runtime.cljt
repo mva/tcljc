@@ -336,8 +336,12 @@
           (cde-pattern ^ConstantDynamicEntry [^Pattern c]
             (cde-quote "re-pattern" pattern [(.stringEntry cpb (.pattern c))]))
           (cde-coll ^ConstantDynamicEntry [^DirectMethodHandleDesc mhd ^ISeq cs]
-            (cde-quote (.methodName mhd) (-> mhd .invocationType .returnType)
-                       (for [c cs] (loadable-entry cpb c))))
+            (if (and (identical? mhd-list mhd)
+                     (identical? cfg/sym-regex-literal (first cs)))
+              ;; undo quoted encoding of regex pattern by the reader
+              (cde-pattern (Pattern/compile (second cs)))
+              (cde-quote (.methodName mhd) (-> mhd .invocationType .returnType)
+                         (for [c cs] (loadable-entry cpb c)))))
           
           (entry-imeta ^ConstantDynamicEntry [^Object c]
             (cond
