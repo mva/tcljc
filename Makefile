@@ -11,7 +11,7 @@ JAVAP=$(JAVA_BIN)javap
 # CICompilerCount=10 (instead of 8+0+0's 4).
 JAVA_ONCE=$(JAVA) -XX:TieredStopAtLevel=1
 
-JAVA_OPTS=-XX:+UnlockExperimentalVMOptions -XX:+UseCompactObjectHeaders
+JAVA_OPTS=-XX:+UseCompactObjectHeaders
 #JAVA_OPTS += --enable-preview
 #JAVA_OPTS += -XX:+UseG1GC -Xlog:gc*
 #JAVA_OPTS += -XX:+UseZGC -XX:+ZGenerational -Xlog:gc*
