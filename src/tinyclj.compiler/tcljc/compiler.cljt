@@ -1346,7 +1346,8 @@
          ;; Returns nil on mismatch.
          (let [nm (name x)]
            (cond
-             (resolve/starts-with-dot? nm)
+             (and (resolve/starts-with-dot? nm)
+                  (nil? (-> x (meta) :param-tags)))
              (if (= nm "..")
                (do (wrong/check-argc-min 2 form)
                    (dot-form (reduce (fn [form member]

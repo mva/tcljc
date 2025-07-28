@@ -251,9 +251,13 @@
               (ARETURN)]]
     (is (= exp (asm-expr (.toString "foo"))))
     (is (= exp (asm-expr (String/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [_]} String/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [Object]} String/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [String]} String/.toString "foo")))))
+    (is (= exp (asm-expr (^{:param-tags []} String/.toString "foo"))))
+    (is (thrown-with-msg? WrongInfo #"undefined symbol"
+                          (asm-expr (^{:param-tags [_]} String/.toString "foo"))))
+    (is (thrown-with-msg? WrongInfo #"undefined symbol"
+                          (asm-expr (^{:param-tags [Object]} String/.toString "foo"))))
+    (is (thrown-with-msg? WrongInfo #"undefined symbol"
+                          (asm-expr (^{:param-tags [String]} String/.toString "foo")))) )
   
   ;; owner is java.lang.Object
   (let [exp '[(LDC "foo")
@@ -261,9 +265,13 @@
               (ARETURN)]]
     (is (= exp (asm-expr (.toString ^Object (identity "foo")))))
     (is (= exp (asm-expr (Object/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [_]} Object/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [Object]} Object/.toString "foo"))))
-    (is (= exp (asm-expr (^{:param-tags [String]} Object/.toString "foo")))))
+    (is (= exp (asm-expr (^{:param-tags []} Object/.toString "foo"))))
+    (is (thrown-with-msg? WrongInfo #"undefined symbol"
+                          (asm-expr (^{:param-tags [_]} Object/.toString "foo"))))
+    (is (thrown-with-msg? WrongInfo #"undefined symbol"
+                          (asm-expr (^{:param-tags [Object]} Object/.toString "foo"))))
+    (is (thrown-with-msg? WrongInfo #"undefined symbol"
+                          (asm-expr (^{:param-tags [String]} Object/.toString "foo")))))
 
   ;; owner is java.lang.String
   (is (= '[["LOCAL 0: Object obj"]
