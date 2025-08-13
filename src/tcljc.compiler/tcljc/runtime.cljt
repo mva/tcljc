@@ -5,7 +5,7 @@
 ;; By using this software in any fashion, you are agreeing to be bound by
 ;; the terms of this license.
 ;; You must not remove this notice, or any other, from this software.
-(ns tcljc.runtime      ;symbolic descriptors for stuff from tinyclj.rt
+(ns tcljc.runtime      ;symbolic descriptors for stuff from tcljc.rt
   (:require
    [tcljc.config :as cfg]
    [tcljc.javabase :as jb]

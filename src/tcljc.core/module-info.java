@@ -1,5 +1,5 @@
-module tinyclj.core {
-  requires transitive tinyclj.rt;
+module tcljc.core {
+  requires transitive tcljc.rt;
   // requires transitive java.sql;  // for resultseq-seq
   requires static java.xml;  // for tinyclj.xml
   requires static java.sql;  // for tinyclj.instant

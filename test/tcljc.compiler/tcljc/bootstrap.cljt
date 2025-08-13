@@ -38,7 +38,7 @@
   (let [project-name (or (System/getenv "PROJECT_DIR")
                          (cfg/default-project-name))
         tcljc-mdir (cfg/dest-dir (str project-name ".mdir"))
-        tcljc-mod-rt (.resolve tcljc-mdir (cfg/path-of "tinyclj-rt.jar"))]
+        tcljc-mod-rt (.resolve tcljc-mdir (cfg/path-of "tcljc-rt.jar"))]
     (cfg/app-class-loader :platform [tcljc-mod-rt])))
 (def ^:private rt-lookup (cfg/get-rt-lookup app-ld))
 (def ^:private bootstrap-ns-str "tinyclj.lang.bootstrap")

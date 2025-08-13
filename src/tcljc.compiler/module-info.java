@@ -1,5 +1,5 @@
- module tinyclj.compiler {
-  requires transitive tinyclj.core;
+ module tcljc.compiler {
+  requires transitive tcljc.core;
   
   exports tcljc.main;
   

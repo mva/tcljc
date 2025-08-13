@@ -253,7 +253,7 @@
 
 (deftype BuildIOImpl
     [^BuildFiles build-files
-     ^MethodHandles$Lookup rt-lookup    ;to access module tinyclj.rt
+     ^MethodHandles$Lookup rt-lookup    ;to access module tcljc.rt
      ^boolean deterministic?
      ^IPersistentMap initial-imports
      ^ClassLoader dyn-ld

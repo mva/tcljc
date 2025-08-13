@@ -18,10 +18,10 @@
 
 (defn run []
   (let [tcljc-mdir (cfg/dest-dir "tcljc.mdir")
-        sourcev [(.resolve tcljc-mdir (cfg/path-of "tinyclj-rt.jar"))
+        sourcev [(.resolve tcljc-mdir (cfg/path-of "tcljc-rt.jar"))
                  (cfg/path-of "src/tinyclj.core")
-                 (cfg/path-of "src/tinyclj.compiler")
-                 (cfg/path-of "test/tinyclj.compiler")]
+                 (cfg/path-of "src/tcljc.compiler")
+                 (cfg/path-of "test/tcljc.compiler")]
         app-ld (cfg/app-class-loader :platform sourcev)
         dest-dir (cfg/dest-dir "tcljc.compile-tcljc-stage1")
         load-from-dest-dir? false
