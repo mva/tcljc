@@ -68,12 +68,11 @@
     nil
 
     (nil? x)
-    (let [pwd (-> (cfg/path-of (System/getProperty "user.dir"))
-                  (.getFileName)
-                  (.toString))]
-      (-> (cfg/path-of (System/getProperty "java.io.tmpdir")
-                       (System/getProperty "user.name") "tinyclj" pwd)
-          (ensure-directory)))
+    (-> (cfg/path-of (System/getProperty "user.dir"))
+        (.getFileName)
+        (.toString)
+        (cfg/dest-dir)
+        (ensure-directory))
 
     :else
     (ensure-directory (cfg/path-of x))))

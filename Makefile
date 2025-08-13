@@ -34,33 +34,36 @@ BOOTSTRAP_TCLJ_MOD_CORE=$(BOOTSTRAP_TCLJ_MDIR)/$(BOOTSTRAP_STEM).core
 BOOTSTRAP_TCLJ_MOD_COMPILER=$(BOOTSTRAP_TCLJ_MDIR)/$(BOOTSTRAP_STEM).compiler
 BOOTSTRAP_TCLJ_OPTS=--class-path $(BOOTSTRAP_TCLJ_MOD_RT):$(BOOTSTRAP_TCLJ_MOD_CORE):$(BOOTSTRAP_TCLJ_MOD_COMPILER) $(JAVA_OPTS) $(BOOTSTRAP_TCLJ_MAIN) $(DET) --parent-loader :platform
 
-# $(DEST_DIR) matches the compiler's default destination directory
+# $(BOOT_DEST_DIR) matches the bootstrap compiler's default destination directory
 PROJECT_DIR ?= $(notdir $(PWD))
-DEST_DIR=/tmp/$(USER)/tinyclj/$(PROJECT_DIR)
-TCLJC_MOD_RT=$(DEST_DIR).mdir/tcljc-rt.jar
+TMP_USER=/tmp/$(USER)
+BOOT_DEST_DIR=$(TMP_USER)/$(BOOTSTRAP_STEM)/$(PROJECT_DIR)
+
+TCLJC_DEST_DIR=$(TMP_USER)/tcljc/$(PROJECT_DIR)
+TCLJC_MOD_RT=$(TCLJC_DEST_DIR).mdir/tcljc-rt.jar
 
 SOURCE_OPTS=-s $(BOOTSTRAP_TCLJ_MOD_RT) -s  $(BOOTSTRAP_TCLJ_SOURCE_CORE) -s src/tcljc.compiler -s test/tcljc.core -s test/tcljc.compiler
 RUN_TESTS_NS=tcljc.run-tests
 
 compile: $(TCLJC_MOD_RT)
-	$(JAVA_ONCE) $(BOOTSTRAP_TCLJ_OPTS) -d $(DEST_DIR) $(SOURCE_OPTS) $(RUN_TESTS_NS)
+	$(JAVA_ONCE) $(BOOTSTRAP_TCLJ_OPTS) -d $(BOOT_DEST_DIR) $(SOURCE_OPTS) $(RUN_TESTS_NS)
 watch-and-compile: $(TCLJC_MOD_RT)
-	$(JAVA) $(BOOTSTRAP_TCLJ_OPTS) --watch -d $(DEST_DIR) $(SOURCE_OPTS) $(RUN_TESTS_NS)
+	$(JAVA) $(BOOTSTRAP_TCLJ_OPTS) --watch -d $(BOOT_DEST_DIR) $(SOURCE_OPTS) $(RUN_TESTS_NS)
 
 # Call with "make test TEST=<scope>" (with <scope> being "ns-name" or
 # "ns-name/var-name") to only run tests from the given namespace or
 # var.  Only call this after compile, possibly while one of the
 # watch-and-xxx targets is running.
 test: $(TCLJC_MOD_RT)
-	$(JAVA_ONCE) $(JAVA_OPTS) -cp $(BOOTSTRAP_TCLJ_MOD_RT):$(DEST_DIR) $(RUN_TESTS_NS).___
+	$(JAVA_ONCE) $(JAVA_OPTS) -cp $(BOOTSTRAP_TCLJ_MOD_RT):$(BOOT_DEST_DIR) $(RUN_TESTS_NS).___
 watch-and-test: $(TCLJC_MOD_RT)
 	$(JAVA) $(BOOTSTRAP_TCLJ_OPTS) --watch $(SOURCE_OPTS) $(RUN_TESTS_NS)/run
 
 test-tcljc: $(TCLJC_MOD_RT)
-	$(JAVA_ONCE) $(BOOTSTRAP_TCLJ_OPTS) -d $(DEST_DIR).compile-tcljc-stage0 $(SOURCE_OPTS) tcljc.compile-tcljc/run
+	$(JAVA_ONCE) $(BOOTSTRAP_TCLJ_OPTS) -d $(BOOT_DEST_DIR).compile-tcljc-stage0 $(SOURCE_OPTS) tcljc.compile-tcljc/run
 
 clean:
-	rm -rf "$(DEST_DIR)"/* "$(DEST_DIR)"*.* *.class hs_err_pid*.log replay_pid*.log
+	rm -rf "$(TMP_USER)"/tinyclj "$(TMP_USER)"/tcljc *.class hs_err_pid*.log replay_pid*.log
 
 print-line-count:
 	find src/tcljc.compiler/tcljc -name "*.cljt" | xargs wc -l | sort -n
@@ -82,9 +85,9 @@ threadlog:
 TIME_JAVA_ONCE=time -p $(JAVA_ONCE)
 TCLJC_MAIN_NS=tcljc.main
 
-bootstrap-fixpoint: $(DEST_DIR).stageDI2/DONE
-bootstrap-mdir: $(DEST_DIR).mdir/DONE
-bootstrap-check: $(DEST_DIR).rtiowFS/DONE
+bootstrap-fixpoint: $(BOOT_DEST_DIR).stageDI2/DONE
+bootstrap-mdir: $(BOOT_DEST_DIR).mdir/DONE
+bootstrap-check: $(BOOT_DEST_DIR).rtiowFS/DONE
 
 bootstrap-check-with-tclj:
 	$(MAKE) bootstrap-check PROJECT_DIR=tcljc-with-tclj BOOTSTRAP_TCLJ_MDIR=../jvm-stuff/bootstrap-tclj
@@ -105,7 +108,7 @@ bootstrap-check-with-all: \
 # currently, "tcljc" can be compiled like a regular application using
 # the shared runtime setup.  Once tcljc becomes its own bootstrap
 # compiler, this must be changed to the isolated runtime setup.
-$(DEST_DIR).stageZero/DONE: $(wildcard $(BOOTSTRAP_TCLJ_MDIR)/commit-id.txt src/tcljc.compiler/tcljc/*.cljt src/tcljc.compiler/tcljc/*/*.cljt)
+$(BOOT_DEST_DIR).stageZero/DONE: $(wildcard $(BOOTSTRAP_TCLJ_MDIR)/commit-id.txt src/tcljc.compiler/tcljc/*.cljt src/tcljc.compiler/tcljc/*/*.cljt)
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
 	$(JAVA_ONCE) $(BOOTSTRAP_TCLJ_OPTS) -d "$(dir $@)" -s $(BOOTSTRAP_TCLJ_MOD_RT) -s $(BOOTSTRAP_TCLJ_SOURCE_CORE) -s src/tcljc.compiler $(TCLJC_MAIN_NS)
@@ -115,7 +118,7 @@ $(DEST_DIR).stageZero/DONE: $(wildcard $(BOOTSTRAP_TCLJ_MDIR)/commit-id.txt src/
 # (aka the first prerequisite's $< directory).  The initial compiler
 # needs BOOTSTRAP_TCLJ_MOD_RT jar to run, but the compiled application
 # makes use of TCLJC_MOD_RT.
-$(DEST_DIR).stageDI1/DONE: $(DEST_DIR).stageZero/DONE $(TCLJC_MOD_RT)
+$(BOOT_DEST_DIR).stageDI1/DONE: $(BOOT_DEST_DIR).stageZero/DONE $(TCLJC_MOD_RT)
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
 	$(TIME_JAVA_ONCE) -cp $(BOOTSTRAP_TCLJ_MOD_RT):$(dir $<) $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ --deterministic --parent-loader :platform -d "$(dir $@)" -s $(TCLJC_MOD_RT) -s src/tcljc.core -s src/tcljc.compiler $(TCLJC_MAIN_NS)
@@ -123,7 +126,7 @@ $(DEST_DIR).stageDI1/DONE: $(DEST_DIR).stageZero/DONE $(TCLJC_MOD_RT)
 
 # DI2: Build "tcljc" using the DI1 compiler from PREV_DEST_DIR (aka
 # the first prerequisite's $< directory).
-$(DEST_DIR).stageDI2/DONE: $(DEST_DIR).stageDI1/DONE
+$(BOOT_DEST_DIR).stageDI2/DONE: $(BOOT_DEST_DIR).stageDI1/DONE
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
 	$(TIME_JAVA_ONCE) -cp $(TCLJC_MOD_RT):$(dir $<) $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ --deterministic --parent-loader :platform -d "$(dir $@)" -s $(TCLJC_MOD_RT) -s src/tcljc.core -s src/tcljc.compiler $(TCLJC_MAIN_NS)
@@ -132,43 +135,43 @@ $(DEST_DIR).stageDI2/DONE: $(DEST_DIR).stageDI1/DONE
 
 # ------------------------------------------------------------------------
 # Use bootstrapped compiler to build modules for runtime, core
-# library, and compiler.  Collect the jar files into $(DEST_DIR).mdir.
+# library, and compiler.  Collect the jar files into $(TCLJC_DEST_DIR).mdir.
 
 BUILD_JAVAC=$(JAVAC) --release 21
 BUILD_JAVA_ONCE=$(JAVA_ONCE)
 BUILD_JAR=$(JAVA_BIN)jar
 
 TINYCLJ_RT_SOURCE := $(sort $(wildcard src/tcljc.rt/*/lang/*.java)) src/tcljc.rt/module-info.java
-$(DEST_DIR).mod-tcljc-rt/module-info.class: $(TINYCLJ_RT_SOURCE)
+$(TCLJC_DEST_DIR).mod-tcljc-rt/module-info.class: $(TINYCLJ_RT_SOURCE)
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
-	mkdir -p --mode 700 "/tmp/$(USER)" "$(dir $@)"
+	mkdir -p --mode 700 "$(TMP_USER)" "$(dir $@)"
 	$(BUILD_JAVAC) -d "$(dir $@)" $^
 
 TINYCLJ_CORE_SOURCE := $(sort $(wildcard src/tcljc.core/*/*.cljt src/tcljc.core/*/*/*.cljt)) src/tcljc.core/module-info.java
-$(DEST_DIR).mod-tcljc-core/module-info.class: $(DEST_DIR).mod-tcljc-rt/module-info.class $(TINYCLJ_CORE_SOURCE) $(DEST_DIR).stageDI2/DONE
+$(TCLJC_DEST_DIR).mod-tcljc-core/module-info.class: $(TCLJC_DEST_DIR).mod-tcljc-rt/module-info.class $(TINYCLJ_CORE_SOURCE) $(BOOT_DEST_DIR).stageDI2/DONE
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
-	$(BUILD_JAVA_ONCE) -cp $(TCLJC_MOD_RT):$(DEST_DIR).stageDI2 $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ --deterministic -d "$(dir $@)" --parent-loader :platform -s $(dir $<) -s src/tcljc.core tinyclj.core.all
+	$(BUILD_JAVA_ONCE) -cp $(TCLJC_MOD_RT):$(BOOT_DEST_DIR).stageDI2 $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ --deterministic -d "$(dir $@)" --parent-loader :platform -s $(dir $<) -s src/tcljc.core tinyclj.core.all
 	$(BUILD_JAVAC) -p $(dir $<) -d "$(dir $@)" src/tcljc.core/module-info.java
 
 TINYCLJ_COMPILER_SOURCE := $(sort $(wildcard src/tcljc.compiler/*/*.cljt src/tcljc.compiler/*/*/*.cljt)) src/tcljc.compiler/module-info.java
-$(DEST_DIR).mod-tcljc-compiler/module-info.class: $(DEST_DIR).mod-tcljc-core/module-info.class $(TINYCLJ_COMPILER_SOURCE) $(DEST_DIR).stageDI2/DONE
+$(TCLJC_DEST_DIR).mod-tcljc-compiler/module-info.class: $(TCLJC_DEST_DIR).mod-tcljc-core/module-info.class $(TINYCLJ_COMPILER_SOURCE) $(BOOT_DEST_DIR).stageDI2/DONE
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
-	$(BUILD_JAVA_ONCE) -cp $(TCLJC_MOD_RT):$(DEST_DIR).stageDI2 $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ --deterministic -d "$(dir $@)" --parent-loader :platform -s $(DEST_DIR).mod-tcljc-rt -s $(dir $<) -s src/tcljc.compiler $(TCLJC_MAIN_NS)
-	$(BUILD_JAVAC) -p $(DEST_DIR).mod-tcljc-rt:$(dir $<) -d "$(dir $@)" src/tcljc.compiler/module-info.java
+	$(BUILD_JAVA_ONCE) -cp $(TCLJC_MOD_RT):$(BOOT_DEST_DIR).stageDI2 $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ --deterministic -d "$(dir $@)" --parent-loader :platform -s $(TCLJC_DEST_DIR).mod-tcljc-rt -s $(dir $<) -s src/tcljc.compiler $(TCLJC_MAIN_NS)
+	$(BUILD_JAVAC) -p $(TCLJC_DEST_DIR).mod-tcljc-rt:$(dir $<) -d "$(dir $@)" src/tcljc.compiler/module-info.java
 
-$(TCLJC_MOD_RT): $(DEST_DIR).mod-tcljc-rt/module-info.class
+$(TCLJC_MOD_RT): $(TCLJC_DEST_DIR).mod-tcljc-rt/module-info.class
 	@echo; echo "### $@"
 	@rm -rf "$(dir $@)"
 	mkdir -p --mode 700 "$(dir $@)"
 	$(BUILD_JAR) --create --file="$@" -C "$(dir $<)" .
 
-$(DEST_DIR).mdir/DONE: $(TCLJC_MOD_RT) $(DEST_DIR).mod-tcljc-core/module-info.class $(DEST_DIR).mod-tcljc-compiler/module-info.class
+$(TCLJC_DEST_DIR).mdir/DONE: $(TCLJC_MOD_RT) $(TCLJC_DEST_DIR).mod-tcljc-core/module-info.class $(TCLJC_DEST_DIR).mod-tcljc-compiler/module-info.class
 	@echo; echo "### $(dir $@)"
-	$(BUILD_JAR) --create --file="$(dir $@)"/tcljc-core.jar -C $(DEST_DIR).mod-tcljc-core .
-	$(BUILD_JAR) --create --file="$(dir $@)"/tcljc-compiler.jar --main-class=$(TCLJC_MAIN_NS).___ -C $(DEST_DIR).mod-tcljc-compiler/ .
+	$(BUILD_JAR) --create --file="$(dir $@)"/tcljc-core.jar -C $(TCLJC_DEST_DIR).mod-tcljc-core .
+	$(BUILD_JAR) --create --file="$(dir $@)"/tcljc-compiler.jar --main-class=$(TCLJC_MAIN_NS).___ -C $(TCLJC_DEST_DIR).mod-tcljc-compiler/ .
 	touch "$@"
 
 # ------------------------------------------------------------------------
@@ -177,35 +180,35 @@ $(DEST_DIR).mdir/DONE: $(TCLJC_MOD_RT) $(DEST_DIR).mod-tcljc-core/module-info.cl
 # i.e. from the module path.
 
 DISTRIB_SOURCE_OPTS=-s $(TCLJC_MOD_RT) -s src/tcljc.core -s src/tcljc.compiler
-BOOTSTRAP_DISTRIB_TCLJ=$(TIME_JAVA_ONCE) $(JAVA_OPTS) -cp $(DEST_DIR).mdir/\* $(TCLJC_MAIN_NS).___
+BOOTSTRAP_DISTRIB_TCLJ=$(TIME_JAVA_ONCE) $(JAVA_OPTS) -cp $(TCLJC_DEST_DIR).mdir/\* $(TCLJC_MAIN_NS).___
 
-$(DEST_DIR).stageFI1/DONE: $(DEST_DIR).mdir/DONE
+$(BOOT_DEST_DIR).stageFI1/DONE: $(TCLJC_DEST_DIR).mdir/DONE
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
 	$(BOOTSTRAP_DISTRIB_TCLJ) -d "$(dir $@)" --parent-loader :platform $(DISTRIB_SOURCE_OPTS) $(TCLJC_MAIN_NS)
 	touch "$@"
 
-$(DEST_DIR).stageFI2/DONE: $(DEST_DIR).stageFI1/DONE
+$(BOOT_DEST_DIR).stageFI2/DONE: $(BOOT_DEST_DIR).stageFI1/DONE
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
 	$(TIME_JAVA_ONCE) -cp $(TCLJC_MOD_RT):$(dir $<) $(JAVA_OPTS) $(TCLJC_MAIN_NS).___ -d "$(dir $@)" --parent-loader :platform $(DISTRIB_SOURCE_OPTS) $(TCLJC_MAIN_NS)
 	touch "$@"
 
-$(DEST_DIR).rtiowFS/DONE: $(DEST_DIR).stageFI2/DONE
+$(BOOT_DEST_DIR).rtiowFS/DONE: $(BOOT_DEST_DIR).stageFI2/DONE
 	@echo; echo "### $(dir $@)"
 	@rm -rf "$(dir $@)"
-	$(TIME_JAVA_ONCE) --enable-preview -p $(DEST_DIR).mdir -m tcljc.compiler -d "$(dir $@)" -s test/tcljc.compiler tcljc.rtiow-ref
+	$(TIME_JAVA_ONCE) --enable-preview -p $(TCLJC_DEST_DIR).mdir -m tcljc.compiler -d "$(dir $@)" -s test/tcljc.compiler tcljc.rtiow-ref
 	@echo "\nRun from class path:"
-	$(JAVA) -cp $(DEST_DIR).mdir/\*:$(dir $@) tcljc.rtiow-ref.___ >"$(dir $@)"ray.ppm
+	$(JAVA) -cp $(TCLJC_DEST_DIR).mdir/\*:$(dir $@) tcljc.rtiow-ref.___ >"$(dir $@)"ray.ppm
 	@echo "3cf6c9b9f93edb0de2bc24015c610d78  $(dir $@)ray.ppm" | md5sum -c -
 	@echo "\nRun from module path:"
-	$(JAVA) -p $(DEST_DIR).mdir --add-modules tcljc.core -cp $(dir $@) tcljc.rtiow-ref.___ >"$(dir $@)"ray.ppm
+	$(JAVA) -p $(TCLJC_DEST_DIR).mdir --add-modules tcljc.core -cp $(dir $@) tcljc.rtiow-ref.___ >"$(dir $@)"ray.ppm
 	@echo "3cf6c9b9f93edb0de2bc24015c610d78  $(dir $@)ray.ppm" | md5sum -c -
 	touch "$@"
 
 # ------------------------------------------------------------------------
 
-install-into-bootstrap-tcljc: $(DEST_DIR).mdir/DONE
+install-into-bootstrap-tcljc: $(TCLJC_DEST_DIR).mdir/DONE
 	$(MAKE) -C ../bootstrap-tcljc pack JAR=$(BUILD_JAR)
-	cp -f $(DEST_DIR).mdir/*.jar ../bootstrap-tcljc
+	cp -f $(TCLJC_DEST_DIR).mdir/*.jar ../bootstrap-tcljc
 	$(MAKE) -C ../bootstrap-tcljc unpack JAR=$(BUILD_JAR)
