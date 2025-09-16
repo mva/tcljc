@@ -145,8 +145,8 @@
                  (def g (fn* g ^int []
                              (.compare f nil nil)))]))))
 
-;;; This requires a properly informed ClassHierarchyResolver, or the
-;;; an invalid stack map is generated for "fn~1".
+;;; This requires a properly informed ClassHierarchyResolver, or an
+;;; invalid stack map is generated for "fn~1".
 (deftest join-two-interface-functions
   (is (= '[[(CLASS Vx [PUBLIC INTERFACE ABSTRACT] "pkg/ns0/FnMyFn")
             [(METHOD [PUBLIC ABSTRACT] "fn0" "()I")]]
