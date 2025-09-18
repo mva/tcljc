@@ -139,11 +139,6 @@
                               (definterface* ISucc
                                 (succ ^pkg.ns0.ISucc [^pkg.ns0.ISucc a]))]))))
 
-(deftest self-ref-str-test
-  (is (= exp-self-ref (nmsp '[(ns pkg.ns0)
-                              (definterface* ISucc
-                                (succ ^"pkg.ns0.ISucc" [^"pkg.ns0.ISucc" a]))]))))
-
 (deftest forward-ref-test
   (is (= '[[(CLASS Vx [PUBLIC INTERFACE ABSTRACT] "pkg/ns0/ISucc")
             [(METHOD [PUBLIC ABSTRACT] "succ" "(Lpkg/ns0/IForward;)Lpkg/ns0/IForward;")]]

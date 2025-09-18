@@ -121,20 +121,18 @@
                            nm
                            (str (ctx/this-ns ctx) "." nm))]
                   (get-cld nm))))
-          (as-class-desc ^ClassDesc [x]
+          (as-class-desc ^ClassDesc [^Symbol x]
             ;; used by definterface to accept class names without
             ;; existing definition
-            (if (symbol? x)
-              (let [array-rank (cfg/spec-dimensions x)]
-                (if (zero? array-rank)
-                  (symbol-class-desc x)
-                  (-> (symbol nil (namespace x))
-                      (symbol-class-desc)
-                      (.arrayType array-rank))))
-              (get-cld x)))]
+            (let [array-rank (cfg/spec-dimensions x)]
+              (if (zero? array-rank)
+                (symbol-class-desc x)
+                (-> (symbol nil (namespace x))
+                    (symbol-class-desc)
+                    (.arrayType array-rank)))))]
     
     (if-some [tag (sig/get-tag form)]
-      (let [tp (as-class-desc tag)]
+      (let [tp (as-class-desc (wrong/ensure-sym tag))]
         (when (and (not void?) (= rt/void tp))
           (wrong/syntax "`void` tag not applicable in this context"))
         tp)
