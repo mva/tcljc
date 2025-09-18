@@ -198,7 +198,7 @@
          (drop-equal-parameters)))
 
   ;; If `return-type` is not cl-polymorphic-type, then it must match
-  ;; the the return type of the method.
+  ;; the return type of the method.
   (defn itf-method-exact ^Method [^Class owner ^String nm ^Class return-type
                                   ^Class/1 atypes]
     (when-some [^Method m (or (method-exact opts-virtual owner nm atypes)
