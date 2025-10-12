@@ -1106,3 +1106,255 @@
                                           (step-at i j))
                                  (align-a-and-b [^int i ^int j]
                                                 (extend* i j))])))]))))
+
+(deftest binding-closure-interaction-test
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL] "outer~1" "(I)Ljava/lang/Object;")
+             ["LOCAL 0: int n"]
+             (ILOAD_0)
+             (INVOKESTATIC outer$f "__create" "(I)Lpkg/ns0/outer$f;")
+             (ASTORE_1)
+             ["LOCAL 1: outer$f f"]
+             (ALOAD_1)
+             (INVOKEVIRTUAL outer$f "fn0" "()V")
+             (ALOAD_1)
+             (INVOKEVIRTUAL outer$f "fn0" "()V")
+             (ALOAD_1)
+             (ARETURN)]
+            
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (RETURN)]]
+           
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]
+           
+           [(CLASS Vx [PUBLIC FINAL] "pkg/ns0/outer$f" nil "tinyclj/lang/AFnMh")
+            [(FIELD [PRIVATE FINAL] "n" "I")]
+            [(METHOD [PUBLIC FINAL] "fn0" "()V")
+             ["LOCAL 0: outer$f f"]
+             (GETSTATIC System "out" "Ljava/io/PrintStream;")
+             (ALOAD_0)
+             (GETFIELD . "n" "I")
+             (INVOKEVIRTUAL PrintStream "println" "(I)V")
+             (RETURN)]
+            [(METHOD [PUBLIC FINAL] "__arityOrNull"
+                     "(I)Ljava/lang/invoke/MethodHandle;")
+             (ILOAD_1)
+             (IFNE L:0)
+             (LDC [VIRTUAL . "fn0" "()V"])
+             (ARETURN)
+             [L:0]
+             (ACONST_NULL)
+             (ARETURN)]
+            [(METHOD
+              [PUBLIC FINAL]
+              "__directMethodHandles"
+              "()[Ljava/lang/invoke/MethodHandle;")
+             (ICONST_1)
+             (ANEWARRAY "MethodHandle[]")
+             (DUP)
+             (ICONST_0)
+             (LDC [VIRTUAL . "fn0" "()V"])
+             (AASTORE)
+             (ARETURN)]
+            [(METHOD [PRIVATE] "<init>"
+                     "(Lclojure/lang/IPersistentMap;I)V")
+             (ALOAD_0)
+             (ILOAD_2)
+             (PUTFIELD . "n" "I")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
+             (RETURN)]
+            [(METHOD [PUBLIC STATIC FINAL] "__create"
+                     "(I)Lpkg/ns0/outer$f;")
+             (NEW outer$f)
+             (DUP)
+             (ACONST_NULL)
+             (ILOAD_0)
+             (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;I)V")
+             (ARETURN)]
+            [(METHOD [PROTECTED FINAL] "__withMetaImpl"
+                     "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/outer$f;")
+             (NEW outer$f)
+             (DUP)
+             (ALOAD_1)
+             (ALOAD_0)
+             (GETFIELD . "n" "I")
+             (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;I)V")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (fn* outer [^int n]
+                      ;; only one instance of `f` should be __create()-ed
+                      (letfn* [(f ^void [] (.println System/out n))]
+                              (f) (f) f))]))))
+
+(deftest create-then-patch-test
+  (is (= '[[(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/_10")
+            [(FIELD [PUBLIC STATIC FINAL TRANSIENT] "x" "Lpkg/ns0/f;")]
+            [(FIELD [PUBLIC STATIC FINAL TRANSIENT] "y" "Lpkg/ns0/g;")]
+            
+            [(METHOD [PUBLIC STATIC] "<clinit>" "()V")
+             (LDC "pkg.ns0")
+             (INVOKESTATIC RT "createNamespace" "(Ljava/lang/String;)V")
+             (INVOKESTATIC System "currentTimeMillis" "()J")
+             (LSTORE_0)
+             ["LOCAL 0: long n"]
+             (LLOAD_0)
+             (INVOKESTATIC f "__create" "(J)Lpkg/ns0/f;")
+             (ASTORE_2)
+             ["LOCAL 2: f f"]
+             (ALOAD_2)
+             (LLOAD_0)
+             (INVOKESTATIC g "__create" "(Lpkg/ns0/f;J)Lpkg/ns0/g;")
+             (ASTORE_3)
+             ["LOCAL 3: g g"]
+             
+             (ALOAD_2)                  ;load f for receiver
+             (ALOAD_3)                  ;load g as argument
+             (INVOKEVIRTUAL f "__patch" "(Lpkg/ns0/g;)V")
+             
+             (ALOAD_2)
+             (PUTSTATIC . "x" "Lpkg/ns0/f;")
+             (ALOAD_3)
+             (PUTSTATIC . "y" "Lpkg/ns0/g;")
+             (RETURN)]]
+           [(CLASS Vx [PUBLIC ABSTRACT] "pkg/ns0/___" nil "pkg/ns0/_10")
+            [(METHOD [PUBLIC STATIC FINAL SYNTHETIC] "requires~1" "()Ljava/lang/String;")
+             (LDC "tinyclj.core")
+             (ARETURN)]]
+           
+           [(CLASS Vx [PUBLIC FINAL] "pkg/ns0/f" nil "tinyclj/lang/AFnMh")
+            [(FIELD [PRIVATE FINAL] "n" "J")]
+            [(FIELD [PRIVATE] "g" "Lpkg/ns0/g;")]
+            
+            [(METHOD [PUBLIC FINAL] "fn0" "()Ljava/lang/Object;")
+             ["LOCAL 0: f f"]
+             (ALOAD_0)
+             (GETFIELD . "g" "Lpkg/ns0/g;")
+             (ARETURN)]
+            
+            [(METHOD [PUBLIC FINAL] "__arityOrNull" "(I)Ljava/lang/invoke/MethodHandle;")
+             (ILOAD_1)
+             (IFNE L:0)
+             (LDC [VIRTUAL . "fn0" "()Ljava/lang/Object;"])
+             (ARETURN)
+             [L:0]
+             (ACONST_NULL)
+             (ARETURN)]
+            [(METHOD [PUBLIC FINAL] "__directMethodHandles" "()[Ljava/lang/invoke/MethodHandle;")
+             (ICONST_1)
+             (ANEWARRAY "MethodHandle[]")
+             (DUP)
+             (ICONST_0)
+             (LDC [VIRTUAL . "fn0" "()Ljava/lang/Object;"])
+             (AASTORE)
+             (ARETURN)]
+            [(METHOD [PRIVATE] "<init>" "(Lclojure/lang/IPersistentMap;JLpkg/ns0/g;)V")
+             (ALOAD_0)
+             (LLOAD_2)
+             (PUTFIELD . "n" "J")
+             (ALOAD_0)
+             (ALOAD 4)
+             (PUTFIELD . "g" "Lpkg/ns0/g;")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
+             (RETURN)]
+            [(METHOD [PRIVATE] "<init>" "(Lclojure/lang/IPersistentMap;J)V")
+             (ALOAD_0)
+             (LLOAD_2)
+             (PUTFIELD . "n" "J")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
+             (RETURN)]
+            
+            [(METHOD [PUBLIC STATIC FINAL] "__create" "(J)Lpkg/ns0/f;")
+             (NEW f)
+             (DUP)
+             (ACONST_NULL)
+             (LLOAD_0)
+             (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;J)V")
+             (ARETURN)]
+            [(METHOD [FINAL] "__patch" "(Lpkg/ns0/g;)V")
+             (ALOAD_0)
+             (ALOAD_1)
+             (PUTFIELD . "g" "Lpkg/ns0/g;")
+             (RETURN)]
+            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/f;")
+             (NEW f)
+             (DUP)
+             (ALOAD_1)
+             (ALOAD_0)
+             (GETFIELD . "n" "J")
+             (ALOAD_0)
+             (GETFIELD . "g" "Lpkg/ns0/g;")
+             (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;JLpkg/ns0/g;)V")
+             (ARETURN)]]
+           
+           [(CLASS Vx [PUBLIC FINAL] "pkg/ns0/g" nil "tinyclj/lang/AFnMh")
+            [(FIELD [PRIVATE FINAL] "f" "Lpkg/ns0/f;")]
+            [(FIELD [PRIVATE FINAL] "n" "J")]
+            
+            [(METHOD [PUBLIC FINAL] "fn0" "()Ljava/lang/Object;")
+             ["LOCAL 0: g g"]
+             (ALOAD_0)
+             (GETFIELD . "f" "Lpkg/ns0/f;")
+             (ARETURN)]
+            
+            [(METHOD [PUBLIC FINAL] "__arityOrNull" "(I)Ljava/lang/invoke/MethodHandle;")
+             (ILOAD_1)
+             (IFNE L:0)
+             (LDC [VIRTUAL . "fn0" "()Ljava/lang/Object;"])
+             (ARETURN)
+             [L:0]
+             (ACONST_NULL)
+             (ARETURN)]
+            [(METHOD [PUBLIC FINAL] "__directMethodHandles" "()[Ljava/lang/invoke/MethodHandle;")
+             (ICONST_1)
+             (ANEWARRAY "MethodHandle[]")
+             (DUP)
+             (ICONST_0)
+             (LDC [VIRTUAL . "fn0" "()Ljava/lang/Object;"])
+             (AASTORE)
+             (ARETURN)]
+            [(METHOD [PRIVATE] "<init>" "(Lclojure/lang/IPersistentMap;Lpkg/ns0/f;J)V")
+             (ALOAD_0)
+             (ALOAD_2)
+             (PUTFIELD . "f" "Lpkg/ns0/f;")
+             (ALOAD_0)
+             (LLOAD_3)
+             (PUTFIELD . "n" "J")
+             (ALOAD_0)
+             (ALOAD_1)
+             (INVOKESPECIAL AFnMh "<init>" "(Lclojure/lang/IPersistentMap;)V")
+             (RETURN)]
+            [(METHOD [PUBLIC STATIC FINAL] "__create" "(Lpkg/ns0/f;J)Lpkg/ns0/g;")
+             (NEW g)
+             (DUP)
+             (ACONST_NULL)
+             (ALOAD_0)
+             (LLOAD_1)
+             (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;Lpkg/ns0/f;J)V")
+             (ARETURN)]
+            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/g;")
+             (NEW g)
+             (DUP)
+             (ALOAD_1)
+             (ALOAD_0)
+             (GETFIELD . "f" "Lpkg/ns0/f;")
+             (ALOAD_0)
+             (GETFIELD . "n" "J")
+             (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;Lpkg/ns0/f;J)V")
+             (ARETURN)]]]
+         (nmsp '[(ns pkg.ns0)
+                 (let* [n (System/currentTimeMillis)]
+                   (letfn* [(f [] n g)  ;forward reference to `g`
+                            (g [] n f)]
+                           (def x f)
+                           (def y g)))]))))
