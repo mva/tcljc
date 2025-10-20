@@ -59,8 +59,8 @@
   (if (Files/exists p)
     (if (Files/isDirectory p)
       p
-      (abort (str "error: `" p "` is not a directory"))))
-  (cfg/create-directories p))
+      (abort (str "error: `" p "` is not a directory")))
+    (cfg/create-directories p)))
 
 (defn to-dest-dir ^Path [x]
   (cond
@@ -93,11 +93,6 @@
                ":platform" :platform
                #_else (abort (str "error: unknown parent classloader " x))))
 
-           (fn-to-invoke ^Symbol [^String arg]
-             (let [fn-spec (symbol arg)]
-               (if (nil? (namespace fn-spec))
-                 (symbol (name fn-spec) "-main")
-                 fn-spec)))
            (parse-positional ^Options [m args]
              (when (zero? (count args))
                (abort "error: no namespace specified"))
