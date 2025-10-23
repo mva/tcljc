@@ -120,9 +120,9 @@ public class Compiler {
     if (ns == null) {
       ns = l.lookupClass().getPackageName();
     }
-    String className = ns+"._";
+    String classPrefix = ns+"._";
     try {
-      if (partialCoreNamespace.startsWith(className)) {
+      if (partialCoreNamespace.startsWith(classPrefix)) {
         return l.findClass(partialCoreNamespace);
       } else {
         // Note: this code path assumes that the complete namespace
@@ -130,7 +130,7 @@ public class Compiler {
         // this fails for all top-level forms within `ns` itself
         // unless a workaround similar to `partialCoreNamespace` is
         // established for all classes
-        return l.findClass(className);
+        return l.findClass(ns+".___");
       }
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException("failed to resolve namespace: "+ns, e);
