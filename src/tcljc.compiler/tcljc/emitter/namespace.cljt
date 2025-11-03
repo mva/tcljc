@@ -146,6 +146,17 @@
       :require (do (put-ns-alias ctx (name (:ns-sym dep)) (:as dep))
                    (put-required-globals ctx publics-map dep)))))
 
+(def ^:private patched-names '{clojure.core tinyclj.core
+                               clojure.string tinyclj.string})
+(defn- patch-clojure-names [{:keys [tag ns-sym as] :as dep}]
+  (if (identical? :require tag)
+    (if-some [repl (get patched-names ns-sym)]
+      (if (some? as)
+        (assoc dep :ns-sym repl)
+        (assoc dep :ns-sym repl :as ns-sym))
+      dep)
+    dep))
+
 (letfn [(ns-str ^String [^Namespace nmsp]
           (-> nmsp .ctx .ns-str))
         (core-provided-nmsp ^IPersistentMap [^Namespace nmsp ^boolean require?]
@@ -161,7 +172,8 @@
                            (java.util.Objects/requireNonNull))))
         (add-require-deps ^Namespace [^Namespace nmsp deps]
           ;; keep this in sync with emitter/import-from-capstone
-          (let [req-strs (grammar/required-ns-strs deps)
+          (let [deps (when (some? deps) (map patch-clojure-names deps))
+                req-strs (grammar/required-ns-strs deps)
                 n (alength req-strs)
                 a (new Object/1 n)
                 apublics (new IPersistentMap/1 n)
