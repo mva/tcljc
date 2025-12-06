@@ -78,9 +78,10 @@ sometimes even before that.  I do not expect the pace of interesting
 stuff to slow down.
 
 The biggest item on the horizon is Valhalla.  Once it enters preview
-(maybe in the course of '24?), I intend make the additional type
-decorations available on the language level.  Both the Class-File API
-and the new array type syntax may help with the implementation.
+(maybe in the course of ~~'24~~ ~~'25~~ '26?), I intend make the
+additional type decorations available on the language level.  Both the
+Class-File API and the new array type syntax may help with the
+implementation.
 
 The Clojure pipeline has also interesting things to offer.  Some of
 this brings immediate benefits for `tcljc`, like the change to
