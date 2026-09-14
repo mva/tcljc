@@ -55,7 +55,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -119,7 +119,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -182,7 +182,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -247,7 +247,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -311,7 +311,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -374,7 +374,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify)
@@ -438,7 +438,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -513,7 +513,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;Ljava/lang/String;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/f$reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: f$reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW f$reify) (DUP)
@@ -596,7 +596,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;Ljava/lang/String;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/f$reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: f$reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW f$reify) (DUP)
@@ -660,7 +660,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify) (DUP)
@@ -746,7 +746,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;Ljava/lang/Object;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/g$reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: g$reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW g$reify) (DUP)
@@ -820,7 +820,7 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl" "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta" "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              #_["LOCAL 0: reify __this"]
              #_["LOCAL 1: IPersistentMap __meta"]
              (NEW reify)

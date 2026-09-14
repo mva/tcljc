@@ -515,8 +515,8 @@
              (INVOKESPECIAL . "<init>" "(Lclojure/lang/IPersistentMap;)V")
              (ARETURN)]
             
-            [(METHOD [PROTECTED FINAL] "__withMetaImpl"
-                     "(Lclojure/lang/IPersistentMap;)Lpkg/ns0/reify;")
+            [(METHOD [PUBLIC FINAL] "withMeta"
+                     "(Lclojure/lang/IPersistentMap;)Lclojure/lang/IObj;")
              (NEW reify)
              (DUP)
              (ALOAD_1)

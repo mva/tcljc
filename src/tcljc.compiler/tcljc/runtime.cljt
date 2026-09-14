@@ -129,7 +129,7 @@
 (def list (ClassDesc/of (name clnm-list)))
 (def ^:private seq (ClassDesc/of (name clnm-seq)))
 (def ^:private pattern (ClassDesc/of "java.util.regex.Pattern"))
-(def ^:private iobj (ClassDesc/of (name clnm-iobj)))
+(def iobj (ClassDesc/of (name clnm-iobj)))
 
 (def int ConstantDescs/CD_int)
 (def ^:private long ConstantDescs/CD_long)
@@ -207,6 +207,7 @@
 (def name-factory-method "__create")
 (def name-patch-method "__patch")
 (def name-with-meta-impl "__withMetaImpl")
+(def name-with-meta "withMeta")
 (def name-meta-method "meta")
 
 

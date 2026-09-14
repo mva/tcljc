@@ -298,9 +298,8 @@
     (.withMethodBody cb rt/name-patch-method patch-mtd flags xbh)))
 
 (defn- with-meta-method ^void [^ClassBuilder cb ^ClassDesc this-class
-                               ^ISeq ees]
-  (let [flags (bit-or ClassFile/ACC_PROTECTED ClassFile/ACC_FINAL)
-        member-lds (ld-sts-for ees)
+                               ^boolean impl? ^ISeq ees]
+  (let [member-lds (ld-sts-for ees)
         constr-mtd (.insertParameterTypes (ee-mtd rt/void ees) 0 rt/map)
         xbh (cf/with-xbh [xb]
               (-> (.new_ xb this-class)
@@ -311,8 +310,11 @@
               (-> (.invokespecial xb this-class ConstantDescs/INIT_NAME
                                   constr-mtd)
                   (.areturn)))]
-    (.withMethodBody cb rt/name-with-meta-impl 
-                     (rt/mtd-of* this-class rt/map) flags xbh)))
+    (if impl?
+      (.withMethodBody cb rt/name-with-meta-impl (rt/mtd-of* this-class rt/map)
+                       (bit-or ClassFile/ACC_PROTECTED ClassFile/ACC_FINAL) xbh)
+      (.withMethodBody cb rt/name-with-meta (rt/mtd-of* rt/iobj rt/map)
+                       (bit-or ClassFile/ACC_PUBLIC ClassFile/ACC_FINAL) xbh))))
 
 ;;; ------------------------------------------------------------------------
 
@@ -394,7 +396,7 @@
           (create-afn-method cb this-class final-ees)
           (when (seq patched-ees)
             (patch-fn-method cb patched-ees))
-          (with-meta-method cb this-class all-ees))))
+          (with-meta-method cb this-class true all-ees))))
     (fn-methods [_ cb]
       cb)
     
@@ -501,7 +503,7 @@
                   
           (constructor-impl cb super-mhd [] all-ees)
           (create-itf-fn-method cb this-class all-ees)
-          (with-meta-method cb this-class (rest all-ees))
+          (with-meta-method cb this-class false (rest all-ees))
           (meta-method cb (first all-ees)))))
     (fn-methods [_ cb]
       cb)
