@@ -19,8 +19,11 @@ import clojure.lang.IPersistentMap;
  * implements this interface.
  *
  * Open questions: Should this interface provide the `Comparator` part
- * of clojure.lang.AFunction as well?  And what about `Fn` and
- * `Serializable`?
+ * of clojure.lang.AFunction as well?  And what about `Fn`?
+ * 
+ * Note: Unlike AFunction, this interface does not extend
+ * `Serializable`.  Therefore the security fix CLJ-2993 does not
+ * apply.
  */
 public interface IFunction extends IFn, IObj {
   @Override

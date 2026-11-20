@@ -12,6 +12,10 @@ import clojure.lang.IFn;
 import clojure.lang.IObj;
 import clojure.lang.IPersistentMap;
 
+// Note: Unlike AFunction, this class does not implement
+// `Serializable`.  Therefore the security fix CLJ-2993 does not
+// apply.
+
 public abstract class AFnMh implements IFunction {
   // orignally a member of `clojure.lang.AFunction`
   public volatile clojure.lang.MethodImplCache __methodImplCache;
